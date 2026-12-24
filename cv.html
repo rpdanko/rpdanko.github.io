@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robin P. Danko · Curriculum Vitae</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  @page { size: letter; margin: 0.5in 0.8in; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f4f1ea; color: #16181c; font: 400 9.8pt/1.45 "IBM Plex Sans", system-ui, sans-serif; }
+  .sheet { width: min(7.6in, 100% - 32px); margin: 40px auto; padding: 0.7in 0.75in; background: #fff; box-shadow: 0 2px 30px rgba(0,0,0,.08); }
+  a { color: inherit; text-decoration: none; border-bottom: 1px solid #c9c4b8; }
+  header { border-bottom: 2px solid #16181c; padding-bottom: 14px; margin-bottom: 6px; }
+  h1 { margin: 0; font: 800 30pt/0.95 "Bricolage Grotesque", sans-serif; letter-spacing: -.035em; }
+  .role { margin: 8px 0 0; font-size: 11pt; }
+  .contact { margin: 10px 0 0; font: 400 8.8pt/1.6 "IBM Plex Mono", monospace; color: #44474e; }
+  .contact span { white-space: nowrap; }
+  .contact span + span::before { content: "·"; margin: 0 8px; color: #b3aea2; }
+  h2 { margin: 17px 0 7px; font: 500 8.4pt/1 "IBM Plex Mono", monospace; letter-spacing: .16em; text-transform: uppercase; color: #a8611a; }
+  .item { display: grid; grid-template-columns: 1fr auto; gap: 2px 18px; margin-bottom: 8px; break-inside: avoid; }
+  .item h3 { margin: 0; font: 600 10.4pt/1.35 "IBM Plex Sans", sans-serif; }
+  .item .yr { font: 400 9pt/1.6 "IBM Plex Mono", monospace; color: #44474e; white-space: nowrap; }
+  .item p { grid-column: 1 / -1; margin: 0; color: #2c2f35; }
+  .item p.sub { color: #55585f; }
+  .back { display: block; width: min(7.6in, 100% - 32px); margin: 24px auto -16px; font: 500 9pt/1 "IBM Plex Mono", monospace; border: 0; color: #55585f; }
+  @media print {
+    body { background: #fff; }
+    .sheet { width: auto; margin: 0; padding: 0; box-shadow: none; }
+    .back { display: none; }
+  }
+</style>
+</head>
+<body>
+<a class="back" href="index.html">← Back to the site</a>
+<div class="sheet">
+  <header>
+    <h1>Robin P. Danko</h1>
+    <p class="role">Postdoctoral researcher · Computational and Systems Biology · University of Pittsburgh</p>
+    <p class="contact">
+      <span><a href="mailto:r.danko@pitt.edu">r.danko@pitt.edu</a></span><span><a href="https://github.com/rpdanko">github.com/rpdanko</a></span><span><a href="https://orcid.org/0009-0009-4341-7109">ORCID 0009-0009-4341-7109</a></span><span><a href="https://www.linkedin.com/in/rdankoecon">linkedin.com/in/rdankoecon</a></span>
+    </p>
+  </header>
+
+  <h2>Position</h2>
+  <div class="item">
+    <h3>Postdoctoral researcher</h3><span class="yr">2026 – present</span>
+    <p>Department of Computational and Systems Biology, University of Pittsburgh School of Medicine, Pittsburgh, PA</p>
+    <p class="sub">With James R. Faeder. Exact stochastic simulation of biochemical and rule-based models on GPUs and CPUs.</p>
+  </div>
+
+  <h2>Education</h2>
+  <div class="item">
+    <h3>Ph.D., Economics</h3><span class="yr">2021 – 2026</span>
+    <p>Michigan State University</p>
+    <p class="sub">Committee: Jeffrey M. Wooldridge (chair), Antonio F. Galvao, Ilya Kachkovskiy, Timothy J. Vogelsang</p>
+  </div>
+  <div class="item">
+    <h3>B.A., Mathematics and B.A., Economics</h3><span class="yr">2018 – 2021</span>
+    <p>University of Oklahoma</p>
+  </div>
+
+  <h2>Preprints and working papers</h2>
+  <div class="item">
+    <h3>Efficient exact stochastic simulation of large biochemical networks and rule-based models on CPUs and GPUs</h3><span class="yr">2026</span>
+    <p class="sub">Robin P. Danko, Achyudhan R. Kutuva and James R. Faeder. Preprint.</p>
+    <p>Introduces ezgillespz, an engine for exact network-based and network-free simulation. A compact state stores partial propensities only for the species present, 64-bit fixed-point arithmetic reproduces CPU trajectories identically on NVIDIA and Apple GPUs, and a rule-level kernel restricts graph operations to species and reactant pairs not seen before.</p>
+  </div>
+  <div class="item">
+    <h3>Design-based Inference for Two-stage Least Squares Estimation</h3><span class="yr">2026</span>
+    <p class="sub">Robin P. Danko. Preprint, <a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7333738">SSRN 7333738</a>.</p>
+    <p>Derives standard errors of the 2SLS estimator that account for both design-based and sampling-based uncertainty. They are never larger than the usual infinite-population standard errors, and can be strictly smaller.</p>
+  </div>
+  <div class="item">
+    <h3>Cluster-Robust Standard Errors when Treatment Effects Vary Across Clusters: A Design-Based Approach</h3><span class="yr">Working paper</span>
+    <p>When clusters are modelled as finite features of a population, conventional cluster-robust standard errors can be conservative once a significant share of the population's clusters is observed. The paper proposes standard errors that correct this.</p>
+  </div>
+
+  <h2>Software</h2>
+  <div class="item">
+    <h3>ezgillespz</h3><span class="yr"><a href="https://github.com/rpdanko/ezgillespz">github.com/rpdanko/ezgillespz</a></span>
+    <p>Exact stochastic simulation of BioNetGen models on GPUs (CUDA, Metal) and CPUs: network kernels, network-free simulation from rules, weighted ensemble, growing and dividing cells, reaction–diffusion lattices and SBML events. Python, Numba and Rust.</p>
+  </div>
+  <div class="item">
+    <h3>vcovCausal</h3><span class="yr"><a href="https://github.com/rpdanko/vcovCausal">github.com/rpdanko/vcovCausal</a></span>
+    <p>R package for a design-based, heteroskedasticity-robust variance estimator for two-stage least squares, as an S3 method for models fitted with <em>ivreg</em>.</p>
+  </div>
+
+  <h2>Skills</h2>
+  <div class="item">
+    <p>Python (NumPy, Numba, CUDA), Rust, R, Stata (Mata). GPU programming, stochastic simulation, econometrics.</p>
+  </div>
+</div>
+</body>
+</html>

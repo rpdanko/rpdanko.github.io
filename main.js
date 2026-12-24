@@ -1,0 +1,363 @@
+(() => {
+  'use strict';
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ------------------------------------------------------------------
+     Hero: the Schlögl model, simulated with Gillespie's direct method.
+       2X + A -> 3X   a1 = C1 x(x-1)/2
+       3X -> 2X + A   a2 = C2 x(x-1)(x-2)/6
+       B -> X         a3 = C3
+       X -> B         a4 = C4 x
+     Bistable: stable near x = 85 and x = 565, unstable near x = 250.
+     A walker that reaches the end of its drawn life restarts at 250.
+     ------------------------------------------------------------------ */
+  const C1 = 0.03, C2 = 1e-4, C3 = 200, C4 = 3.5;
+  const XMAX = 760, X0 = 250, N = 200, DRAWN = 72;
+  const SPEED = 0.22;      // simulated time units per second of wall clock
+  const PX_PER_S = 44;     // strip-chart scroll speed, CSS px per second
+  const LO = 'rgba(63,208,192,.55)', HI = 'rgba(255,179,71,.55)';
+
+  const cv = document.getElementById('ssa');
+  const hc = document.getElementById('hist');
+  const hero = document.querySelector('.hero');
+  if (!cv || !hc) return;
+  const ctx = cv.getContext('2d'), hx = hc.getContext('2d');
+
+  const x = new Int32Array(N), death = new Float64Array(N), prevY = new Float64Array(N);
+  const fresh = new Uint8Array(N);
+  let rng = [], seed = 0, T = 0, events = 0;
+  let W = 0, H = 0, dpr = 1, scrollAcc = 0, simAcc = 0;
+
+  function mulberry(a) {
+    return () => {
+      a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function reseed(s) {
+    seed = s >>> 0;
+    rng = [];
+    for (let i = 0; i < N; i++) rng.push(mulberry((seed + Math.imul(i + 1, 0x9E3779B9)) | 0));
+    T = 0; events = 0; scrollAcc = 0; simAcc = 0;
+    dropAll();
+    ctx.clearRect(0, 0, W, H);
+    document.getElementById('r-seed').textContent = '0x' + seed.toString(16).padStart(8, '0');
+  }
+
+  function dropAll() {
+    for (let i = 0; i < N; i++) {
+      x[i] = X0;
+      death[i] = T + 5 + rng[i]() * 10;
+      fresh[i] = 1;
+    }
+  }
+
+  const yOf = v => H - (v / XMAX) * H;
+
+  // advance walker i to time T1 (memoryless, so the unused waiting time is dropped)
+  function advance(i, t0, T1) {
+    const r = rng[i];
+    let xi = x[i], t = t0, n = 0;
+    for (;;) {
+      const a1 = C1 * xi * (xi - 1) / 2;
+      const a2 = C2 * xi * (xi - 1) * (xi - 2) / 6;
+      const a0 = a1 + a2 + C3 + C4 * xi;
+      t -= Math.log(1 - r()) / a0;
+      if (t > T1) break;
+      const u = r() * a0;
+      if (u < a1) xi++;
+      else if (u < a1 + a2) xi--;
+      else if (u < a1 + a2 + C3) xi++;
+      else xi--;
+      n++;
+    }
+    x[i] = xi;
+    events += n;
+  }
+
+  function step(s, dt) {
+    const T0 = T;
+    T += dt;
+    ctx.globalCompositeOperation = 'copy';
+    ctx.drawImage(cv, -s, 0);
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.lineWidth = dpr;
+    ctx.lineJoin = 'round';
+
+    const lo = new Path2D(), hi = new Path2D(), dots = new Path2D();
+    for (let i = 0; i < N; i++) {
+      let born = fresh[i];
+      if (T > death[i]) {
+        x[i] = X0;
+        death[i] = T + 5 + rng[i]() * 10;
+        born = 1;
+      }
+      fresh[i] = 0;
+      advance(i, T0, T);
+      if (i >= DRAWN) continue;
+      const y = yOf(x[i]);
+      if (born) {
+        dots.moveTo(W - s + 2.2 * dpr, yOf(X0));
+        dots.arc(W - s, yOf(X0), 2.2 * dpr, 0, 6.2832);
+        prevY[i] = yOf(X0);
+      }
+      const p = x[i] < X0 ? lo : hi;
+      p.moveTo(W - s, prevY[i]);
+      p.lineTo(W, y);
+      prevY[i] = y;
+    }
+    ctx.strokeStyle = LO; ctx.stroke(lo);
+    ctx.strokeStyle = HI; ctx.stroke(hi);
+    ctx.fillStyle = 'rgba(236,232,223,.9)'; ctx.fill(dots);
+  }
+
+  /* histogram of all N walkers, eased toward the current counts */
+  const BINS = 38, disp = new Float32Array(BINS);
+  function drawHist(ease) {
+    const w = hc.width, h = hc.height;
+    if (!w) return;
+    const cnt = new Float32Array(BINS);
+    for (let i = 0; i < N; i++) cnt[Math.min(BINS - 1, Math.max(0, (x[i] / XMAX * BINS) | 0))]++;
+    let m = 1;
+    for (let b = 0; b < BINS; b++) { disp[b] += (cnt[b] - disp[b]) * ease; if (disp[b] > m) m = disp[b]; }
+    hx.clearRect(0, 0, w, h);
+    const bh = h / BINS;
+    for (let b = 0; b < BINS; b++) {
+      if (disp[b] < 0.05) continue;
+      hx.fillStyle = (b + 0.5) / BINS * XMAX < X0 ? 'rgba(63,208,192,.85)' : 'rgba(255,179,71,.85)';
+      hx.fillRect(0, h - (b + 1) * bh + dpr, disp[b] / m * w * 0.86, Math.max(1, bh - 2 * dpr));
+    }
+  }
+
+  function staticRender() {            // reduced motion: one finished picture, no scrolling
+    ctx.clearRect(0, 0, W, H);
+    const s = Math.max(2, Math.round(2 * dpr));
+    for (let px = 0; px < W; px += s) step(s, SPEED * s / (PX_PER_S * dpr));
+    drawHist(1);
+    readout();
+  }
+
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const r = cv.getBoundingClientRect(), q = hc.getBoundingClientRect();
+    W = cv.width = Math.max(1, Math.round(r.width * dpr));
+    H = cv.height = Math.max(1, Math.round(r.height * dpr));
+    hc.width = Math.round(q.width * dpr);
+    hc.height = Math.round(q.height * dpr);
+    for (let i = 0; i < N; i++) prevY[i] = yOf(x[i]);
+    if (reduce) staticRender();
+  }
+
+  const fmt = new Intl.NumberFormat('en-US');
+  const elEv = document.getElementById('r-ev'), elT = document.getElementById('r-t');
+  function readout() {
+    elEv.textContent = fmt.format(events);
+    elT.textContent = T.toFixed(1);
+  }
+
+  let userPaused = false, visible = true, raf = 0, last = 0, lastRead = 0;
+  function frame(now) {
+    raf = 0;
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    scrollAcc += PX_PER_S * dpr * dt;
+    simAcc += SPEED * dt;
+    const s = Math.floor(scrollAcc);
+    if (s >= 1) { scrollAcc -= s; step(s, simAcc); simAcc = 0; }
+    drawHist(0.12);
+    if (now - lastRead > 110) { readout(); lastRead = now; }
+    schedule();
+  }
+  function schedule() {
+    if (reduce || userPaused || !visible || document.hidden || raf) return;
+    last = performance.now();
+    raf = requestAnimationFrame(t => { last = Math.min(last, t - 16); frame(t); });
+  }
+
+  reseed((Math.random() * 4294967296) >>> 0);
+  resize();
+  let rz = 0;
+  addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(resize, 120); });
+  document.addEventListener('visibilitychange', schedule);
+  new IntersectionObserver(e => { visible = e[0].isIntersecting; schedule(); }).observe(hero);
+  schedule();
+
+  const bPause = document.getElementById('b-pause');
+  if (reduce) bPause.hidden = true;
+  bPause.addEventListener('click', () => {
+    userPaused = !userPaused;
+    bPause.textContent = userPaused ? 'Resume' : 'Pause';
+    bPause.setAttribute('aria-pressed', String(userPaused));
+    hero.classList.toggle('paused', userPaused);
+    schedule();
+  });
+  document.getElementById('b-seed').addEventListener('click', () => {
+    reseed((Math.random() * 4294967296) >>> 0);
+    if (reduce) staticRender();
+  });
+  document.getElementById('b-drop').addEventListener('click', () => {
+    dropAll();
+    if (reduce) staticRender();
+  });
+
+  /* ------------------------------------------------------------------
+     Work: a field of cells, each running the same gene switch exactly.
+       gene off -> on   KON (much faster near a signal)
+       gene on -> off   KOFF
+       on: make protein B        protein: lost at D per molecule
+     One signal drifts across by itself; the pointer is a second one.
+     ------------------------------------------------------------------ */
+  (() => {
+    const c = document.getElementById('cells');
+    if (!c) return;
+    const g = c.getContext('2d');
+    const KON = 0.035, KOFF = 0.16, B = 46, D = 1.1, BOOST = 60, REACH = 120;
+    let w = 0, h = 0, d = 1, cols = 0, rows = 0, gap = 26, n = 0;
+    let on, cnt, rad, px, py;
+    let mx = -1e4, my = -1e4, clock = 0, seen = false, pid = 0, prev = 0;
+
+    function build() {
+      d = Math.min(window.devicePixelRatio || 1, 2);
+      const r = c.getBoundingClientRect();
+      w = c.width = Math.max(1, Math.round(r.width * d));
+      h = c.height = Math.max(1, Math.round(r.height * d));
+      gap = (r.width < 600 ? 20 : 26) * d;
+      cols = Math.max(1, Math.floor(w / gap));
+      rows = Math.max(1, Math.floor(h / (gap * 0.866)));
+      n = cols * rows;
+      on = new Uint8Array(n); cnt = new Int32Array(n); rad = new Float32Array(n);
+      px = new Float32Array(n); py = new Float32Array(n);
+      const ox = (w - (cols - 0.5) * gap) / 2, oy = (h - (rows - 1) * gap * 0.866) / 2;
+      for (let j = 0, k = 0; j < rows; j++) for (let i = 0; i < cols; i++, k++) {
+        px[k] = ox + (i + (j & 1) * 0.5) * gap;
+        py[k] = oy + j * gap * 0.866;
+        if (Math.random() < 0.18) { on[k] = 1; cnt[k] = (Math.random() * 40) | 0; }
+      }
+    }
+
+    function near(k, sx, sy, reach) {
+      const dx = px[k] - sx, dy = py[k] - sy;
+      return dx * dx + dy * dy < reach * reach;
+    }
+
+    function tick(dt) {
+      clock += dt;
+      // the wandering signal
+      const sx = w * (0.5 + 0.44 * Math.sin(clock * 0.21)), sy = h * (0.5 + 0.36 * Math.sin(clock * 0.34 + 1.3));
+      const reach = REACH * d;
+      for (let k = 0; k < n; k++) {
+        const kon = (near(k, sx, sy, reach) || near(k, mx, my, reach)) ? KON * BOOST : KON;
+        let t = 0, o = on[k], m = cnt[k];
+        for (;;) {
+          const a1 = o ? KOFF : kon, a2 = o ? B : 0, a3 = D * m, a0 = a1 + a2 + a3;
+          t -= Math.log(1 - Math.random()) / a0;
+          if (t > dt) break;
+          const u = Math.random() * a0;
+          if (u < a1) o ^= 1; else if (u < a1 + a2) m++; else m--;
+        }
+        on[k] = o; cnt[k] = m;
+      }
+      return [sx, sy, reach];
+    }
+
+    function draw(sig, ease) {
+      g.clearRect(0, 0, w, h);
+      g.globalCompositeOperation = 'lighter';
+      for (let pass = 0; pass < 3; pass++) {           // 0 idle, 1 fading, 2 on
+        g.beginPath();
+        for (let k = 0; k < n; k++) {
+          const kind = on[k] ? 2 : (cnt[k] > 2 ? 1 : 0);
+          if (kind !== pass) continue;
+          if (pass === 0) rad[k] += (1.1 * d - rad[k]) * ease;
+          else rad[k] += ((1.4 + Math.sqrt(cnt[k]) * 1.25) * d - rad[k]) * ease;
+          g.moveTo(px[k] + rad[k], py[k]);
+          g.arc(px[k], py[k], rad[k], 0, 6.2832);
+        }
+        g.fillStyle = pass === 0 ? 'rgba(120,126,138,.55)' : pass === 1 ? 'rgba(63,208,192,.6)' : 'rgba(255,179,71,.82)';
+        g.fill();
+      }
+      g.globalCompositeOperation = 'source-over';
+      g.lineWidth = d;
+      for (const [x0, y0] of [[sig[0], sig[1]], [mx, my]]) {
+        g.beginPath(); g.arc(x0, y0, sig[2], 0, 6.2832);
+        g.strokeStyle = 'rgba(236,232,223,.13)'; g.stroke();
+      }
+    }
+
+    function loop(now) {
+      pid = 0;
+      const dt = Math.min(0.05, (now - prev) / 1000); prev = now;
+      draw(tick(dt), 0.2);
+      go();
+    }
+    function go() {
+      if (reduce || !seen || document.hidden || pid) return;
+      prev = performance.now();
+      pid = requestAnimationFrame(t => { prev = Math.min(prev, t - 16); loop(t); });
+    }
+    function still() { let s; for (let i = 0; i < 120; i++) s = tick(0.05); draw(s, 1); }
+
+    build();
+    if (reduce) still();
+    let rz2 = 0;
+    addEventListener('resize', () => { clearTimeout(rz2); rz2 = setTimeout(() => { build(); if (reduce) still(); }, 150); });
+    c.addEventListener('pointermove', e => {
+      const r = c.getBoundingClientRect();
+      mx = (e.clientX - r.left) * d; my = (e.clientY - r.top) * d;
+    });
+    c.addEventListener('pointerleave', () => { mx = my = -1e4; });
+    document.addEventListener('visibilitychange', go);
+    new IntersectionObserver(e => { seen = e[0].isIntersecting; go(); }).observe(c);
+  })();
+
+  /* ------------------------------ page ------------------------------ */
+  // name: one span per letter, so each can rise on load
+  const h1 = document.getElementById('name');
+  if (h1 && !reduce) {
+    const txt = h1.textContent;
+    h1.textContent = '';
+    [...txt].forEach((c, i) => {
+      const sp = document.createElement('span');
+      sp.setAttribute('aria-hidden', 'true');
+      if (c === ' ') sp.className = 'sp';
+      else { sp.className = 'ch'; sp.textContent = c; sp.style.setProperty('--i', i); }
+      h1.appendChild(sp);
+    });
+  }
+
+  document.querySelectorAll('.code .ln').forEach((l, i) => l.style.setProperty('--i', i));
+  document.querySelectorAll('.stats .reveal, .papers .reveal, .cv .reveal')
+    .forEach(el => el.style.setProperty('--d', ([...el.parentNode.children].indexOf(el) * 90) + 'ms'));
+
+  function countUp(el) {
+    const end = parseFloat(el.dataset.count), dec = +(el.dataset.dec || 0);
+    if (reduce) return;
+    const t0 = performance.now(), dur = 1400;
+    (function tick(now) {
+      const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 4);
+      el.textContent = (end * e).toFixed(dec);
+      if (p < 1) requestAnimationFrame(tick);
+    })(t0);
+  }
+
+  const io = new IntersectionObserver(entries => {
+    for (const en of entries) {
+      if (!en.isIntersecting) continue;
+      en.target.classList.add('in');
+      en.target.querySelectorAll('[data-count]').forEach(countUp);
+      io.unobserve(en.target);
+    }
+  }, { threshold: 0.18 });
+  document.querySelectorAll('.reveal, .code').forEach(el => io.observe(el));
+
+  document.querySelectorAll('.card').forEach(card => {
+    card.addEventListener('pointermove', e => {
+      const r = card.getBoundingClientRect();
+      card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+      card.style.setProperty('--my', (e.clientY - r.top) + 'px');
+    });
+  });
+})();

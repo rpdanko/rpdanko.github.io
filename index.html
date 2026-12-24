@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robin P. Danko</title>
+<meta name="description" content="Robin P. Danko, postdoctoral researcher in computational and systems biology at the University of Pittsburgh. Exact stochastic simulation on GPUs, and design-based inference in econometrics.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="icon" href="avatar.jpg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="hero" id="top">
+  <div class="stage">
+    <canvas id="ssa" aria-hidden="true"></canvas>
+    <canvas id="hist" aria-hidden="true"></canvas>
+    <div class="scrim" aria-hidden="true"></div>
+    <div class="axis" aria-hidden="true">
+      <span class="tick hi" style="top:25.7%">x ≈ 565 · high state</span>
+      <span class="tick mid" style="top:67.1%">x ≈ 250 · unstable</span>
+      <span class="tick lo" style="top:88.8%">x ≈ 85 · low state</span>
+    </div>
+
+    <nav class="nav" aria-label="Sections">
+      <a class="mark" href="#top">rpd</a>
+      <div class="links">
+        <a href="#work">Work</a>
+        <a href="#software">Software</a>
+        <a href="#papers">Papers</a>
+        <a href="#cv">CV</a>
+        <a href="#contact">Contact</a>
+      </div>
+    </nav>
+
+    <div class="hero-body">
+      <img class="avatar" src="avatar.jpg" width="96" height="96" alt="Marc Chagall's painting Cow with Parasol">
+      <p class="eyebrow">Postdoctoral researcher · Computational &amp; Systems Biology · University of Pittsburgh</p>
+      <h1 id="name" aria-label="Robin P. Danko">Robin P. Danko</h1>
+      <p class="lede">I build simulators that run Gillespie's algorithm exactly for very large ensembles of cell-signalling models, on GPUs and on every CPU core. I also work on design-based inference in econometrics.</p>
+      <div class="cta">
+        <a class="btn solid" href="https://github.com/rpdanko/ezgillespz">ezgillespz on GitHub</a>
+        <a class="btn" href="cv.pdf">CV (PDF)</a>
+        <a class="btn" href="mailto:r.danko@pitt.edu">r.danko@pitt.edu</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="readout">
+    <p class="live"><span class="dot" aria-hidden="true"></span>Live in your browser: the Schlögl model, Gillespie's direct method. Each line is one trajectory.</p>
+    <dl>
+      <div><dt>walkers</dt><dd id="r-n">200</dd></div>
+      <div><dt>events</dt><dd id="r-ev">0</dd></div>
+      <div><dt>time</dt><dd id="r-t">0.0</dd></div>
+      <div><dt>seed</dt><dd id="r-seed">–</dd></div>
+    </dl>
+    <div class="controls">
+      <button type="button" id="b-drop" title="Put every walker back at the unstable point">Drop all at 250</button>
+      <button type="button" id="b-seed">New seed</button>
+      <button type="button" id="b-pause" aria-pressed="false">Pause</button>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<section class="band" id="work">
+  <div class="wrap">
+    <p class="kicker reveal">01 · Work</p>
+    <h2 class="reveal">Randomness inside cells.</h2>
+    <p class="big reveal">Inside a cell, a few molecules meeting at random can decide whether a gene switches on, so identical cells end up behaving differently. I write software that simulates this one molecular event at a time, for many cells at once.</p>
+  </div>
+
+  <figure class="colony reveal">
+    <canvas id="cells" aria-hidden="true"></canvas>
+    <figcaption class="wrap"><span class="dot" aria-hidden="true"></span>Every dot is a simulated cell running the same gene switch. Same rules, different luck. Move your pointer across them to send a signal.</figcaption>
+  </figure>
+
+  <div class="wrap">
+    <p class="aside reveal">Most of this work is in <a href="https://github.com/rpdanko/ezgillespz">ezgillespz</a>, written with Achyudhan Kutuva and James Faeder. Before that I worked in econometrics, mostly on how to measure uncertainty when the data covers much of a population.</p>
+  </div>
+</section>
+
+<div class="marquee" aria-hidden="true">
+  <div class="belt">
+    <span>BioNetGen networks</span><span>network-free rules</span><span>weighted ensemble</span><span>growing and dividing cells</span><span>reaction–diffusion lattices</span><span>SBML events</span><span>gelation</span><span>parameter sweeps</span><span>time-varying rates</span><span>CUDA</span><span>Metal</span>
+    <span>BioNetGen networks</span><span>network-free rules</span><span>weighted ensemble</span><span>growing and dividing cells</span><span>reaction–diffusion lattices</span><span>SBML events</span><span>gelation</span><span>parameter sweeps</span><span>time-varying rates</span><span>CUDA</span><span>Metal</span>
+  </div>
+</div>
+
+<section class="band" id="software">
+  <div class="wrap">
+    <p class="kicker reveal">02 · Software</p>
+    <h2 class="reveal">Code you can run.</h2>
+
+    <article class="card feature reveal">
+      <div class="card-text">
+        <p class="tag">Python · Numba · CUDA · Metal · Rust</p>
+        <h3><a href="https://github.com/rpdanko/ezgillespz">ezgillespz</a></h3>
+        <p>Exact stochastic simulation of BioNetGen models on GPUs and CPUs. It reads a generated reaction network or, when the network is too large to generate, the rules themselves.</p>
+        <ul class="points">
+          <li><b>Integer arithmetic.</b> Single precision fired the slowest reaction of a gene switch up to 25% too often. Fixed point does not drift.</li>
+          <li><b>Same walker everywhere.</b> One Python source compiles for CPU and GPU, with a counter-based random generator seeded per walker.</li>
+          <li><b>A law check for any sampler.</b> A gate tests a sampler against 20 random models with known exact answers.</li>
+        </ul>
+        <p class="fine">Free for academic research use under the University of Pittsburgh's licence.</p>
+      </div>
+      <div class="code" id="code">
+        <div class="code-bar"><span></span><span></span><span></span><em>quick start</em></div>
+<pre><code><span class="ln"><i class="k">import</i> ezgillespz <i class="k">as</i> gg</span>
+<span class="ln"> </span>
+<span class="ln">tc = gg.simulate(<i class="s">"schlogl"</i>, n=<i class="n">10_000</i>,</span>
+<span class="ln">                 times=[<i class="n">0</i>, <i class="n">1</i>, <i class="n">2</i>, <i class="n">5</i>, <i class="n">10</i>], seed=<i class="n">1</i>)</span>
+<span class="ln">tc[<i class="s">"X"</i>]          <i class="c"># 5 times x 10,000 walkers</i></span>
+<span class="ln">tc.mean(<i class="s">"X"</i>), tc.std(<i class="s">"X"</i>)</span></code></pre>
+        <p class="code-note">The model in this snippet is the one running at the top of the page.</p>
+      </div>
+    </article>
+
+    <article class="card reveal">
+      <div class="card-text">
+        <p class="tag">R</p>
+        <h3><a href="https://github.com/rpdanko/vcovCausal">vcovCausal</a></h3>
+        <p>A design-based, heteroskedasticity-robust variance estimator for two-stage least squares. It works with models fitted by <code>ivreg</code> and fits into the <code>sandwich</code> and <code>lmtest</code> tools. The estimate is never larger than the usual Eicker–Huber–White variance.</p>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section class="band" id="papers">
+  <div class="wrap">
+    <p class="kicker reveal">03 · Papers</p>
+    <h2 class="reveal">Writing.</h2>
+
+    <ol class="papers">
+      <li class="reveal">
+        <p class="when">Preprint · 2026</p>
+        <h3>Efficient exact stochastic simulation of large biochemical networks and rule-based models on CPUs and GPUs</h3>
+        <p class="who">Robin P. Danko, Achyudhan R. Kutuva, James R. Faeder</p>
+        <p>A compact state, 64-bit fixed-point arithmetic and a rule-level kernel make large exact ensembles practical for large networks and for models whose networks cannot be generated.</p>
+        <p class="links"><a href="https://github.com/rpdanko/ezgillespz/blob/main/manuscript/ezgillespz_v2.pdf">PDF</a><a href="https://github.com/rpdanko/ezgillespz">Code</a></p>
+      </li>
+      <li class="reveal">
+        <p class="when">Preprint · SSRN · 2026</p>
+        <h3>Design-based Inference for Two-stage Least Squares Estimation</h3>
+        <p class="who">Robin P. Danko</p>
+        <p>Standard errors for two-stage least squares that account for both design-based and sampling-based uncertainty. They are never larger than the usual infinite-population standard errors, and can be strictly smaller.</p>
+        <p class="links"><a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7333738">SSRN</a><a href="https://github.com/rpdanko/vcovCausal">R package</a></p>
+      </li>
+      <li class="reveal">
+        <p class="when">Working paper · Econometrics</p>
+        <h3>Cluster-Robust Standard Errors when Treatment Effects Vary Across Clusters: A Design-Based Approach</h3>
+        <p class="who">Robin P. Danko</p>
+        <p>When clusters are finite features of a population, conventional cluster-robust standard errors can be conservative once a large share of the clusters is observed. The paper proposes standard errors that correct this.</p>
+        <p class="links"><a href="papers/danko_cluster_robust_design_based.pdf">PDF</a></p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="band" id="cv">
+  <div class="wrap">
+    <p class="kicker reveal">04 · CV</p>
+    <h2 class="reveal">Short version.</h2>
+
+    <div class="cv">
+      <div class="cv-row reveal">
+        <p class="yr">2026 –</p>
+        <div><h3>Postdoctoral researcher</h3><p>Department of Computational and Systems Biology, University of Pittsburgh School of Medicine. With James R. Faeder.</p></div>
+      </div>
+      <div class="cv-row reveal">
+        <p class="yr">2026</p>
+        <div><h3>Ph.D., Economics</h3><p>Michigan State University. Committee: Jeffrey M. Wooldridge (chair), Antonio F. Galvao, Ilya Kachkovskiy, Timothy J. Vogelsang.</p></div>
+      </div>
+      <div class="cv-row reveal">
+        <p class="yr">2021</p>
+        <div><h3>B.A., Mathematics · B.A., Economics</h3><p>University of Oklahoma.</p></div>
+      </div>
+    </div>
+    <p class="cta reveal"><a class="btn solid" href="cv.pdf">Download the CV (PDF)</a><a class="btn" href="cv.html">Read it as a page</a></p>
+  </div>
+</section>
+
+</main>
+
+<footer id="contact">
+  <div class="wrap">
+    <p class="kicker">05 · Contact</p>
+    <a class="mail" href="mailto:r.danko@pitt.edu">r.danko@pitt.edu</a>
+    <ul class="elsewhere">
+      <li><a href="https://github.com/rpdanko">GitHub</a></li>
+      <li><a href="https://orcid.org/0009-0009-4341-7109">ORCID</a></li>
+      <li><a href="https://www.linkedin.com/in/rdankoecon">LinkedIn</a></li>
+    </ul>
+    <p class="colophon">© 2026 Robin P. Danko. The simulation in the header runs in your browser and starts from a new seed on each visit. Picture: Marc Chagall, <i>Cow with Parasol</i> (1946).</p>
+  </div>
+</footer>
+
+<script src="main.js"></script>
+</body>
+</html>
