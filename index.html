@@ -17,6 +17,7 @@
   <div class="stage">
     <canvas id="ssa" aria-hidden="true"></canvas>
     <canvas id="hist" aria-hidden="true"></canvas>
+    <canvas id="waves" aria-hidden="true"></canvas>
     <div class="scrim" aria-hidden="true"></div>
     <div class="axis" aria-hidden="true">
       <span class="tick hi" style="top:25.7%">x ≈ 565 · high state</span>
@@ -49,6 +50,11 @@
     </div>
   </div>
 
+  <div class="deck">
+  <div class="tabs" id="tabs" role="group" aria-label="Which model to show">
+    <button type="button" aria-pressed="true">Schlögl model<i></i></button>
+    <button type="button" aria-pressed="false">Rock, paper, scissors<i></i></button>
+  </div>
   <div class="readout">
     <p class="live"><span class="dot" aria-hidden="true"></span>Live in your browser: the Schlögl model, Gillespie's direct method. Each line is one trajectory.</p>
     <dl>
@@ -60,8 +66,22 @@
     <div class="controls">
       <button type="button" id="b-drop" title="Put every walker back at the unstable point">Drop all at 250</button>
       <button type="button" id="b-seed">New seed</button>
-      <button type="button" id="b-pause" aria-pressed="false">Pause</button>
+      <button type="button" class="b-pause" aria-pressed="false">Pause</button>
     </div>
+  </div>
+  <div class="readout off">
+    <p class="live"><span class="dot" aria-hidden="true"></span>Live in your browser: a game that bacteria play. Each color chases the one it beats, one kill, birth or hop at a time. <a class="more" href="blog/rock-paper-scissors/">Read the post&nbsp;→</a></p>
+    <dl>
+      <div><dt>events</dt><dd id="w-ev">0</dd></div>
+      <div><dt>generation</dt><dd id="w-t">0.0</dd></div>
+      <div><dt>seed</dt><dd id="w-seed">–</dd></div>
+    </dl>
+    <div class="controls">
+      <button type="button" id="w-mix">Scramble</button>
+      <button type="button" id="w-new">New seed</button>
+      <button type="button" class="b-pause" aria-pressed="false">Pause</button>
+    </div>
+  </div>
   </div>
 </header>
 

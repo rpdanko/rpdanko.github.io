@@ -158,7 +158,7 @@
     elT.textContent = T.toFixed(1);
   }
 
-  let userPaused = false, visible = true, raf = 0, last = 0, lastRead = 0;
+  let active = true, userPaused = false, visible = true, raf = 0, last = 0, lastRead = 0;
   function frame(now) {
     raf = 0;
     const dt = Math.min(0.05, (now - last) / 1000);
@@ -172,7 +172,7 @@
     schedule();
   }
   function schedule() {
-    if (reduce || userPaused || !visible || document.hidden || raf) return;
+    if (reduce || !active || userPaused || !visible || document.hidden || raf) return;
     last = performance.now();
     raf = requestAnimationFrame(t => { last = Math.min(last, t - 16); frame(t); });
   }
@@ -181,19 +181,92 @@
   resize();
   let rz = 0;
   addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(resize, 120); });
-  document.addEventListener('visibilitychange', schedule);
-  new IntersectionObserver(e => { visible = e[0].isIntersecting; schedule(); }).observe(hero);
-  schedule();
+  const wake = () => { schedule(); waves.wake(); };
+  document.addEventListener('visibilitychange', wake);
+  new IntersectionObserver(e => { visible = e[0].isIntersecting; wake(); }).observe(hero);
 
-  const bPause = document.getElementById('b-pause');
-  if (reduce) bPause.hidden = true;
-  bPause.addEventListener('click', () => {
-    userPaused = !userPaused;
-    bPause.textContent = userPaused ? 'Resume' : 'Pause';
-    bPause.setAttribute('aria-pressed', String(userPaused));
-    hero.classList.toggle('paused', userPaused);
-    schedule();
+  const pauses = document.querySelectorAll('.b-pause');
+  pauses.forEach(b => {
+    if (reduce) b.hidden = true;
+    b.addEventListener('click', () => {
+      userPaused = !userPaused;
+      pauses.forEach(p => { p.textContent = userPaused ? 'Resume' : 'Pause'; p.setAttribute('aria-pressed', String(userPaused)); });
+      hero.classList.toggle('paused', userPaused);
+      wake();
+    });
   });
+
+  /* ------------------------------------------------------------------
+     Hero, second model: rock, paper, scissors on a grid, from the blog post.
+     The post's own simulator (a web worker) does the work; fetched when first needed.
+     ------------------------------------------------------------------ */
+  const waves = (() => {
+    const DIR = 'blog/rock-paper-scissors/live/', c = document.getElementById('waves'), g = c.getContext('2d');
+    const ev = document.getElementById('w-ev'), gen = document.getElementById('w-t'), sd = document.getElementById('w-seed');
+    let w = null, on = false, was = false, loading = null, first = null, told = 0;
+    const wake = () => {
+      const go = on && !reduce && !userPaused && visible && !document.hidden;
+      if (w && go !== was) { was = go; w.postMessage({ going: go }); }
+    };
+    const load = () => loading = loading || fetch(DIR + 'pattern.bin').then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then(P => {
+      const r = c.getBoundingClientRect(), cols = r.width < 700 ? 112 : 200, rows = Math.min(256, Math.max(40, Math.round(cols * r.height / r.width)));
+      c.width = cols; c.height = rows;
+      w = new Worker(DIR + 'sim.js');
+      w.onmessage = e => {
+        g.putImageData(new ImageData(new Uint8ClampedArray(e.data.px), cols, rows), 0, 0);
+        const now = performance.now();
+        if (now - told > 110 || !e.data.events) { told = now; ev.textContent = fmt.format(e.data.events); gen.textContent = e.data.t.toFixed(1); }
+        if (first) { first(); first = null; }
+      };
+      w.postMessage({ pattern: P, side: 256, cols, rows });
+    });
+    const fresh = () => {
+      const s = (Math.random() * 4294967296) >>> 0;
+      sd.textContent = '0x' + s.toString(16).padStart(8, '0'); w.postMessage({ seed: s });
+    };
+    document.getElementById('w-new').addEventListener('click', () => { if (w) fresh(); });
+    document.getElementById('w-mix').addEventListener('click', () => { if (w) w.postMessage({ scramble: true }); });
+    return {
+      wake, load, secs: () => 25,
+      start: () => load().then(() => new Promise((ok, no) => { first = ok; w.onerror = no; fresh(); setTimeout(no, 8000); })).then(() => { on = true; wake(); }),
+      stop: () => { on = false; wake(); }
+    };
+  })();
+
+  /* The models take turns. To add one: a tab and a .readout in index.html, and an entry here with
+     start() (a promise is fine), stop(), secs() on screen, a class for the header, and load() to fetch early. */
+  const schlogl = {
+    secs: () => Math.min(30, Math.max(18, cv.clientWidth / PX_PER_S)),        // one sweep of the chart
+    start: () => { active = true; reseed((Math.random() * 4294967296) >>> 0); disp.fill(0); if (reduce) staticRender(); schedule(); },
+    stop: () => { active = false; }
+  };
+  const SCENES = [{ m: schlogl, cls: 'show-schlogl' }, { m: waves, cls: 'show-waves' }];
+  const tabs = [...document.querySelectorAll('#tabs button')], outs = [...document.querySelectorAll('.deck .readout')];
+  let cur = 0, spent = 0, busy = false;
+  function show(k) {
+    if (busy || k === cur) return;
+    busy = true;
+    Promise.resolve().then(() => SCENES[k].m.start()).then(() => {
+      const old = cur;
+      SCENES.forEach((s, i) => hero.classList.toggle(s.cls, i === k));
+      tabs.forEach((t, i) => t.setAttribute('aria-pressed', String(i === k)));
+      outs.forEach((o, i) => o.classList.toggle('off', i !== k));
+      cur = k; spent = 0; busy = false;
+      SCENES[old].m.stop();
+    }).catch(() => { SCENES[k].m.stop(); spent = 0; busy = false; });         // could not load: stay with this one
+  }
+  tabs.forEach((t, k) => t.addEventListener('click', () => show(k)));
+  let before = performance.now();
+  if (!reduce) setInterval(() => {
+    const now = performance.now(), dt = Math.min(1, (now - before) / 1000), S = SCENES[cur].m.secs(), next = (cur + 1) % SCENES.length;
+    before = now;
+    if (busy || userPaused || !visible || document.hidden) return;
+    spent += dt;
+    tabs.forEach((t, i) => { t.lastElementChild.style.transform = 'scaleX(' + (i === cur ? Math.min(1, spent / S) : 0) + ')'; });
+    if (spent > S - 6 && SCENES[next].m.load) SCENES[next].m.load().catch(() => {});
+    if (spent >= S) show(next);
+  }, 100);
+  schedule();
   document.getElementById('b-seed').addEventListener('click', () => {
     reseed((Math.random() * 4294967296) >>> 0);
     if (reduce) staticRender();
