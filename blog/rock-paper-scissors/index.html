@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The bacteria that play rock, paper, scissors</title>
+<meta name="description" content="Three strains of E. coli really do play it. Keep neighbors together and all three last the week. Scramble them, and only one can still be found.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="The bacteria that play rock, paper, scissors">
+<meta property="og:description" content="Three strains of E. coli really do play it. Keep neighbors together and all three last the week. Scramble them, and only one can still be found.">
+<meta property="og:image" content="https://rpdanko.github.io/blog/rock-paper-scissors/contrast.png">
+<meta property="og:image:width" content="1600">
+<meta property="og:image:height" content="900">
+<meta property="og:image:alt" content="Four round pictures. The start: 31 separate droplets of rock, scissors and paper on a plate. Day 7 with the pattern kept: large patches of all three. Day 7 scrambled daily: the whole plate is paper. Day 7 shaken in a flask: almost only paper is left.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The bacteria that play rock, paper, scissors">
+<meta name="twitter:description" content="Three strains of E. coli really do play it. Keep neighbors together and all three last the week. Scramble them, and only one can still be found.">
+<meta name="twitter:image" content="https://rpdanko.github.io/blog/rock-paper-scissors/contrast.png">
+<meta property="og:url" content="https://rpdanko.github.io/blog/rock-paper-scissors/">
+<link rel="canonical" href="https://rpdanko.github.io/blog/rock-paper-scissors/">
+<link rel="icon" href="../../avatar.jpg">
+<style>
+:root{color-scheme:light dark;--bg:#fbfaf7;--ink:#20232b;--dim:#5b6070;--line:#dedbd3;--card:#f1efe9;--link:#1d5fa8;--rock:#e2503f;--scissors:#1fa08e;--paper:#e0a21b;--keep:#2f6fce;--mid:#8f97aa;--off:#cfd2da}
+@media (prefers-color-scheme:dark){:root{--bg:#10131c;--ink:#e6e8ef;--dim:#a6aec2;--line:#2b3144;--card:#181c29;--link:#8fbcff;--rock:#ff6b5e;--scissors:#2dc8b2;--paper:#ffc857;--keep:#78aaff;--mid:#6d7690;--off:#394058}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:1.1875rem/1.65 Charter,"Bitstream Charter","Sitka Text",Cambria,Georgia,serif;text-rendering:optimizeLegibility;font-variant-numeric:lining-nums}
+main{display:grid;grid-template-columns:minmax(1.25rem,1fr) minmax(0,40rem) minmax(1.25rem,1fr);padding:3.5rem 0 5rem}
+main>*{grid-column:2;min-width:0}
+h1,h2,h3,figcaption,.lede,.panel,.key,footer{font-family:system-ui,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+h1{font-size:clamp(2.1rem,6.4vw,3.3rem);line-height:1.1;letter-spacing:-.022em;margin:0 0 .9rem;text-wrap:balance}
+.lede{font-size:1.3rem;line-height:1.45;color:var(--dim);margin:0 0 1.6rem;text-wrap:pretty}
+h2{font-size:1.65rem;line-height:1.25;letter-spacing:-.012em;margin:3rem 0 .7rem;text-wrap:balance}
+h3{font-size:1.25rem;line-height:1.3;margin:2rem 0 .5rem}
+p{margin:0 0 1.15rem;text-wrap:pretty}
+ul,ol{margin:0 0 1.3rem;padding-left:1.3rem}li{margin:.45rem 0}
+a{color:var(--link);text-underline-offset:.15em;overflow-wrap:anywhere}
+a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible,pre:focus-visible{outline:3px solid var(--link);outline-offset:3px;border-radius:4px}
+figure{grid-column:1/-1;justify-self:center;width:min(100% - 2.5rem,58rem);margin:1.6rem 0 2.2rem}
+figure img,figure video,figure picture{display:block;width:100%;height:auto;border-radius:12px;background:#0b0e17}
+figcaption{max-width:40rem;margin:.75rem auto 0;font-size:.95rem;line-height:1.5;color:var(--dim)}
+.key{display:flex;flex-wrap:wrap;gap:.2rem 1.1rem;max-width:40rem;margin:.75rem auto 0;font-size:.9rem;color:var(--ink)}
+.key i{display:inline-block;width:.75em;height:.75em;border-radius:50%;margin-right:.4em}
+pre{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:1rem 1.1rem;overflow-x:auto;line-height:1.5}
+code{font:.86em/1.5 ui-monospace,"Cascadia Mono",Consolas,Menlo,monospace}pre code{font-size:.85rem}
+p code,li code{background:var(--card);border-radius:4px;padding:.1em .3em}
+.refs{font-size:1rem;color:var(--dim)}
+mark{background:#ffdf6b;color:#201a00;padding:0 .3em}
+.panel{grid-column:1/-1;justify-self:center;width:min(100% - 2rem,58rem);margin:1.6rem 0 2.4rem;padding:1.3rem;background:var(--card);border:1px solid var(--line);border-radius:14px;font-size:1rem;line-height:1.5}
+.panel h3{margin:0 0 1rem;font-size:1.35rem}.panel p{margin:.5rem 0}.panel>img,.panel noscript img{width:100%;height:auto;border-radius:10px;display:block}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.6rem;align-items:center}
+canvas{width:100%;aspect-ratio:1;image-rendering:pixelated;border-radius:8px;background:#0b0e17;display:block}
+.panel label{font-weight:650;font-size:1.1rem}.panel output{font-variant-numeric:tabular-nums;margin-left:.3em;color:var(--link)}
+input[type=range]{width:100%;height:2.75rem;margin:0;accent-color:var(--keep);cursor:pointer;touch-action:pan-y}
+input[type=range]:focus-visible{outline-width:2px;outline-offset:0}
+.ends{display:flex;justify-content:space-between;color:var(--dim);font-size:.9rem;margin-top:.1rem}
+.say{font-size:1.2rem;font-weight:650;line-height:1.35;min-height:2.7em;padding-top:.7rem}
+.dots{display:grid;grid-template-columns:repeat(16,1fr);gap:4px}
+.d{display:inline-block;aspect-ratio:1;border-radius:50%;border:2px solid var(--keep)}.dots .d{width:100%}
+.k3{background:var(--keep)}.k2{background:linear-gradient(90deg,var(--keep) 50%,transparent 50%)}.k1{background:transparent;border-color:var(--mid)}
+.dotkey .d{width:.8em;height:.8em;margin:0 .15em 0 .8em;vertical-align:-.08em}.dotkey .d:first-child{margin-left:0}
+.time{display:grid;grid-template-columns:auto 1fr 9.5rem;gap:1rem;align-items:center;margin-top:.8rem;font-variant-numeric:tabular-nums}
+button{font-family:inherit;font-size:1rem;font-weight:600;min-height:2.75rem;min-width:7.2rem;border:0;border-radius:8px;background:var(--keep);color:#fff;cursor:pointer}
+@media (prefers-color-scheme:dark){button{color:#0b1020}}
+.bars{list-style:none;padding:0;margin:.4rem 0}.bars li{display:grid;grid-template-columns:5rem 1fr 5rem;gap:.7rem;align-items:center;margin:.15rem 0}
+.bar{height:.8rem;border-radius:6px;background:var(--off);overflow:hidden}.bar b{display:block;height:100%}.bars em{font-style:normal;font-variant-numeric:tabular-nums}
+.small{font-size:.92rem;color:var(--dim)}details{margin-top:.6rem}summary{cursor:pointer;padding:.5rem 0}
+@media (max-width:40rem){body{font-size:1.125rem}main{padding-top:2rem}.lede{font-size:1.18rem}figure{width:calc(100% - 1rem)}figcaption,.key{padding:0 .75rem}.panel{width:calc(100% - 1rem);padding:1rem}
+.stage{grid-template-columns:1fr;gap:1rem}.say{min-height:0}.time{grid-template-columns:auto 1fr;gap:.6rem 1rem}#ptv{grid-column:2;margin-top:-.8rem}}
+@media print{.panel .live{display:none}}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* the look of rpdanko.github.io for a post; comes after the post's own styles */
+:root{--bg:#f5f2ea;--ink:#16181c;--dim:#5d5b54;--line:#d9d4c6;--card:#ebe6da;--link:#16181c;--rule:#c26a00;--teal:#0b7c70;--keep:#16181c;--mid:#8d897d;--off:#d3cdbe;
+ --display:"Bricolage Grotesque","Arial Narrow",sans-serif;--sans:"IBM Plex Sans",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Consolas,monospace}
+@media (prefers-color-scheme:dark){:root{--bg:#0b0c0e;--ink:#ece8df;--dim:#98958d;--line:#262a31;--card:#131519;--link:#ece8df;--rule:#ffb347;--teal:#3fd0c0;--keep:#ece8df;--mid:#6f6c65;--off:#2b2f37}}
+body{font:400 1.125rem/1.65 var(--sans);-webkit-font-smoothing:antialiased}
+h1,h2,h3,.panel h3{font-family:var(--display)}h2{font-weight:800;font-size:clamp(1.8rem,4vw,2.5rem);line-height:1.05;letter-spacing:-.03em;margin:4rem 0 1.1rem}
+h3,.panel h3{font-weight:600;letter-spacing:-.015em}figcaption,.lede,.panel,.key,footer{font-family:var(--sans)}code,pre code{font-family:var(--mono)}
+a{text-decoration-color:color-mix(in srgb,var(--rule) 75%,transparent);text-underline-offset:3px}a:hover{color:var(--rule)}
+a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--rule)}::selection{background:#ffb347;color:#0b0c0e}
+main{padding-top:3.2rem}figure img,figure video,figure picture{background:#0b0c0e}
+.panel output{color:var(--rule);font-family:var(--mono)}
+button{font:500 .875rem/1 var(--mono);border-radius:999px;color:#fff}@media (prefers-color-scheme:dark){button{color:#0b0c0e}}
+#hero{color:#ece8df;background:#0b0c0e;display:block}
+.sky{position:relative;min-height:min(74svh,680px);overflow:hidden;display:flex;align-items:flex-end;background:#0b0c0e url(opening.jpg) center/cover}
+.on .sky{background-image:none}
+#live{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;border-radius:0;background:none;image-rendering:pixelated}
+.sky::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(11,12,14,.93) 0,rgba(11,12,14,.8) 36%,rgba(11,12,14,0) 72%),linear-gradient(180deg,rgba(11,12,14,.85) 0,rgba(11,12,14,0) 120px)}
+.top{position:absolute;inset:0 0 auto;z-index:2;display:flex;justify-content:space-between;align-items:center;padding:22px clamp(20px,4vw,48px);font:500 13px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.top a,.top a:hover{color:#ece8df;text-decoration:none}.top a:hover{color:#ffb347}.top div{display:flex;gap:clamp(14px,2.4vw,30px)}
+.top .mark{font:800 22px/1 var(--display);letter-spacing:-.02em;text-transform:none}.top .mark::after{content:".";color:#ffb347}
+.say1{position:relative;z-index:1;padding:110px clamp(20px,4vw,48px) 44px;max-width:900px}
+.say1 p{margin:0 0 18px;font:400 13px/1.5 var(--mono);letter-spacing:.04em;color:#3fd0c0}
+.say1 h1{margin:0;font-weight:800;font-size:clamp(40px,6.6vw,88px);line-height:.95;letter-spacing:-.04em}
+#h-bar{display:flex;flex-wrap:wrap;align-items:center;gap:14px 34px;padding:14px clamp(20px,4vw,48px);border-block:1px solid #262a31;background:#131519;font:400 12.5px/1.45 var(--mono)}#h-bar[hidden]{display:none}
+#h-bar p{margin:0;color:#a3a098;flex:1 1 340px}#h-bar p i{display:inline-block;width:9px;height:9px;border-radius:50%;margin:0 5px 0 0}#h-bar span{white-space:nowrap;margin-right:12px;color:#ece8df}
+#h-bar dl{display:flex;gap:26px;margin:0}#h-bar dt{color:#a3a098;font-size:11px;text-transform:uppercase;letter-spacing:.08em}#h-bar dd{margin:2px 0 0;font-variant-numeric:tabular-nums;min-width:5ch}#h-ev{min-width:11ch!important}
+#h-bar .btns{display:flex;gap:8px;flex-wrap:wrap}#h-bar button{font:500 12px/1 var(--mono);min-height:0;min-width:0;color:#ece8df;background:none;border:1px solid #3a3f49;padding:10px 13px}#h-bar button:hover{border-color:#3fd0c0;color:#3fd0c0}
+.pulse{display:inline-block;width:8px;height:8px;margin-right:9px;border-radius:50%;background:#3fd0c0;animation:pulse 1.6s infinite}.paused .pulse{animation:none;background:#98958d}@keyframes pulse{50%{opacity:.25}}
+@media (max-width:860px){.sky{min-height:min(78svh,640px)}.sky::after{background:linear-gradient(180deg,rgba(11,12,14,.8) 0,rgba(11,12,14,0) 100px),linear-gradient(0deg,rgba(11,12,14,.95) 0,rgba(11,12,14,.72) 42%,rgba(11,12,14,0) 68%)}}
+@media (prefers-reduced-motion:reduce){.pulse{animation:none}}
+</style>
+</head>
+<body>
+<header id="hero">
+<div class="sky"><canvas id="live" aria-hidden="true"></canvas>
+<nav class="top" aria-label="Site"><a class="mark" href="../../" aria-label="Robin P. Danko, home">rpd</a><div><a href="../../">Home</a><a href="../">Blog</a></div></nav>
+<div class="say1"><p>Robin P. Danko · <time datetime="2026-12-25">December 25, 2026</time></p><h1>The bacteria that play rock, paper, scissors</h1></div></div>
+<div id="h-bar"><p><b class="pulse" aria-hidden="true"></b>Live in your browser: every kill, birth and hop, one at a time. Each color chases the one it beats.<br>
+<span><i style="background:#ff6b5e"></i>rock</span><span><i style="background:#2dc8b2"></i>scissors</span><span><i style="background:#ffc857"></i>paper</span></p>
+<dl><div><dt>events</dt><dd id="h-ev">0</dd></div><div><dt>generation</dt><dd id="h-t">0.0</dd></div><div><dt>seed</dt><dd id="h-seed">–</dd></div></dl>
+<div class="btns"><button type="button" id="h-mix">Scramble</button><button type="button" id="h-new">New seed</button><button type="button" id="h-pause">Pause</button></div></div>
+</header>
+<main>
+<p>Suppose you&#x27;re going out on a Friday night with a friend. You&#x27;re taking an Uber together, and only one person can pay. Who pays? You could flip a coin, perhaps, or settle it with the time-honored tradition of rock, paper, scissors. You randomly throw down rock, they randomly throw down their reply at the same time. Each person wins about 50% of the time, if choices are random.</p>
+<p>Now imagine a stranger world, where everyone plays at once, packed shoulder to shoulder. Nobody chooses which move to play. You are born rock, paper or scissors, and your children nearly always take after you.</p>
+<p><strong>This is how bacteria play rock, paper, scissors.</strong></p>
+<figure><video width="1280" height="720" muted loop playsinline controls preload="none" poster="opening.jpg" aria-label="A square world covered in rotating spirals of red, teal and yellow. Red (rock) chases teal (scissors), teal chases yellow (paper) and yellow chases red."><source src="opening.mp4" type="video/mp4"><img src="opening.jpg" alt="A square world covered in rotating spirals of red, teal and yellow. Red (rock) chases teal (scissors), teal chases yellow (paper) and yellow chases red."></video><figcaption>Our simulated game: red rock, teal scissors, yellow paper. Each color chases the one it beats.</figcaption></figure>
+<p>The players are three strains of E. coli, a gut bacterium.</p>
+<p><strong>Rock beats scissors with poison.</strong> Rock carries genes for a toxin called a colicin. It has no way to pump the toxin out, so now and then a rock cell bursts and dies, spilling it over its neighbors. Any scissors nearby are killed. The other rocks carry the antidote.</p>
+<p><strong>Scissors beats paper by growing faster.</strong> Paper is a mutant. The toxin gets into a cell through proteins on its surface, and paper&#x27;s are altered, so the poison can&#x27;t get in. But those proteins also help the cell feed, so paper grows more slowly than scissors.</p>
+<p><strong>Paper beats rock by growing faster too.</strong> The poison can&#x27;t touch it, and making toxin and antidote slows rock down even more than paper&#x27;s mutation slows paper.</p>
+<p>Who is left after a week together?</p>
+<h2 id="one-week-in-2002">One week in 2002</h2>
+<p>Benjamin Kerr and colleagues grew the strains on plates of food. Every day they pressed each plate onto velvet, then a fresh plate onto the same velvet. That copied the pattern, so neighbors stayed neighbors. For a second set they scrambled it, turning the plate at random between presses. A third set lived in shaken flasks.</p>
+<p>With the pattern kept, all three lasted the week. On the scrambled plates and in the flasks, only paper could still be found. Probably, stirring keeps bringing scissors within reach of the toxin. Then nothing is left that beats paper, and paper outgrows rock. Rock has poisoned its only protection.</p>
+<figure><picture><source media="(max-width: 40rem)" srcset="contrast_square.png" width="1200" height="1200"><img src="contrast.png" width="1600" height="900" alt="Four round pictures. The start: 31 separate droplets of rock, scissors and paper on a plate. Day 7 with the pattern kept: large patches of all three. Day 7 scrambled daily: the whole plate is paper. Day 7 shaken in a flask: almost only paper is left." loading="lazy"></picture><figcaption>One week in our simulation. In another flask run, one cell in a million was still rock.</figcaption></figure>
+<h2 id="why-staying-put-helps">Why staying put helps</h2>
+<p>In our toy version, not fitted to the bacteria, three evenly matched species kill, breed into empty places and hop about a grid at random. With slow hops, spirals form and each species has somewhere it is winning. In one run with hops 40 times faster, the pattern dissolved and one species was left.</p>
+<section class="panel" id="panel" data-alt="Six small worlds at the end of their runs, from the slowest hopping speed to the fastest. All three species survived in 96, 96, 73, 47, 19 and 0 of 96 worlds." aria-labelledby="panel-h">
+<h3 id="panel-h">Your turn: how fast can they move?</h3>
+<noscript><img src="panel.png" width="1200" height="1210" alt="Six small worlds at the end of their runs, from the slowest hopping speed to the fastest. All three species survived in 96, 96, 73, 47, 19 and 0 of 96 worlds."></noscript>
+<div class="live" hidden>
+<div class="stage"><canvas id="pw" width="32" height="32" role="img" aria-label="A small recorded world"></canvas>
+<div class="read">
+<label for="ps">Hopping speed <output id="psv" for="ps"></output></label>
+<input id="ps" type="range" min="0" max="5" step="1" value="0"><div class="ends" aria-hidden="true"><span>slowest</span><span>fastest</span></div>
+<p id="pm" class="say" aria-live="polite"></p>
+<div id="pd" class="dots" aria-hidden="true"></div>
+<p class="small dotkey"><i class="d k3"></i> all three left <i class="d k2"></i> two left <i class="d k1"></i> one left</p>
+</div></div>
+<div class="time"><button id="pp" type="button">Play</button><input id="pt" type="range" min="0" max="256" step="1" value="0" aria-label="Time in the world shown">
+<span id="ptv"></span></div>
+<ul class="bars" id="pb" aria-label="Share of the world held by each species"></ul>
+<p id="pf" class="small" aria-live="polite"></p>
+<details class="small"><summary>What you are looking at</summary>
+<p>Every frame is recorded output of the simulation: a world of 32 by 32 sites, saved every 4 generations until generation 1,024. The speed is
+the number of hops per generation to each neighboring site. Dark sites have empty places.</p>
+<p>The dots count 96 worlds at each speed, which were saved only at the end. For the pictures we ran the same 96 starts again, saving 257
+moments of each. We show the first world of each set, whatever it did. The repeat drew new chance events, so its totals differ a little: all three were left in
+96, 96, 83, 45, 12 and 1 of 96, from the slowest speed to the fastest.</p></details>
+</div></section>
+
+<p>We ran 96 small worlds, each from its own random start, at six speeds. All three species always survived at the lowest speed and never at the highest. At a middle speed, 0.2, they survived in 47 of 96: same rules, different luck. Bigger worlds can stand faster hops.</p>
+<h2 id="replaying-the-real-week">Replaying the real week</h2>
+<p>Next we simulated the experiment, from its 31 starting droplets.</p>
+<figure><video width="1280" height="720" muted loop playsinline controls preload="none" poster="lab_static.jpg" aria-label="Film of the simulated plate with its pattern kept, day 1 to 7. Droplets grow into patches of red, teal and yellow that shift but all remain. White lines show the borders photographed in 2002. A chart beside it shows the numbers of cells."><source src="lab_static.mp4" type="video/mp4"><img src="lab_static.jpg" alt="Film of the simulated plate with its pattern kept, day 1 to 7. Droplets grow into patches of red, teal and yellow that shift but all remain. White lines show the borders photographed in 2002. A chart beside it shows the numbers of cells."></video><div class="key"><span><i style="background:var(--rock)"></i>rock makes toxin</span><span><i style="background:var(--scissors)"></i>scissors is sensitive</span><span><i style="background:var(--paper)"></i>paper is resistant</span></div><figcaption>Pattern kept. In the dark gaps, toxin holds scissors (teal) off rock (red). White lines (days 3, 5, 7): rock&#x27;s borders in 2002, which set the toxin&#x27;s reach.</figcaption></figure>
+<figure><video width="1280" height="720" muted loop playsinline controls preload="none" poster="lab_mixed.jpg" aria-label="Film of the simulated plate scrambled daily. After day 1 the teal strain vanishes, the plate turns yellow, and the red share of the ring around it shrinks day by day."><source src="lab_mixed.mp4" type="video/mp4"><img src="lab_mixed.jpg" alt="Film of the simulated plate scrambled daily. After day 1 the teal strain vanishes, the plate turns yellow, and the red share of the ring around it shrinks day by day."></video><div class="key"><span><i style="background:var(--rock)"></i>rock makes toxin</span><span><i style="background:var(--scissors)"></i>scissors is sensitive</span><span><i style="background:var(--paper)"></i>paper is resistant</span></div><figcaption>Scrambled daily. Scissors (teal) vanishes, then rock (red) fades. Ring: cells of each.</figcaption></figure>
+<figure><picture><source media="(max-width: 40rem)" srcset="match_tall.png" width="900" height="2130"><img src="match.png" width="1600" height="900" alt="Three charts of the number of cells over seven days, model lines against the counts of 2002. Pattern kept: rock, scissors and paper all stay in the billions, and the model has too many scissors. Scrambled daily and shaken flask: paper stays near 100 billion, scissors vanishes within two or three days and rock falls steadily towards zero." loading="lazy"></picture><figcaption>Lines: our model, average of three runs. Symbols: 2002 counts. Crosses: none found.</figcaption></figure>
+<p>When stirred, paper wins again, and scissors and rock fall at about the measured pace. We tuned the model to get there.</p>
+<h2 id="where-we-got-it-wrong">Where we got it wrong</h2>
+<p>At first, our scissors refused to lose. On the scrambled plate they came back, it seems from spots without toxin.</p>
+<p>The 2002 article held a clue: toxin had kept scissors from growing near rock. Our fresh plates began almost free of it. Once each copy carried more along, scissors was gone by day 3.</p>
+<figure><video width="1280" height="720" muted loop playsinline controls preload="none" poster="story.jpg" aria-label="Film of six versions of the model, each with one more mechanism. The number of daily checks that agree with the lab goes 19, 36, 38, 47, 56, 56 of 63."><source src="story.mp4" type="video/mp4"><img src="story.jpg" alt="Film of six versions of the model, each with one more mechanism. The number of daily checks that agree with the lab goes 19, 36, 38, 47, 56, 56 of 63."></video><div class="key"><span><i style="background:var(--rock)"></i>rock makes toxin</span><span><i style="background:var(--scissors)"></i>scissors is sensitive</span><span><i style="background:var(--paper)"></i>paper is resistant</span></div><figcaption>One more piece each time. At step 5 the middle plate turns yellow.</figcaption></figure>
+<p>Three strains, three settings, seven days: 63 checks. Growth alone passes 19, the full model 56.</p>
+<p>The biggest gap: our patterned plate averages three times too many scissors. In one trial, more carried toxin with a longer reach lowered their number, but also cleared scissors away from rock. In the photographs, most of rock&#x27;s border faces scissors; in our model, too little does already. We have not found out why. Any ideas?</p>
+<h2 id="try-it">Try it</h2>
+<p><code>model.py</code>, beside the bacteria model, runs 16 toy worlds at each speed. Add 0.2 below and guess how many keep all three.</p>
+<pre tabindex="0" aria-label="Code"><code>SPEEDS = [0.05, 0.8]                # hops per generation to each neighboring site: try your own</code></pre>
+<p>Code: <a href="https://github.com/rpdanko/bacterial-rock-paper-scissors">https://github.com/rpdanko/bacterial-rock-paper-scissors</a></p>
+<h2 id="how-we-did-it">How we did it</h2>
+<p>Measured: starting amounts, daily dilution, droplet layout and growth differences (rock&#x27;s in the flask is shifted, within its error).</p>
+<p>Set from the article&#x27;s other observations: colony spread and the toxin&#x27;s strength and reach. The reach was fitted to rock&#x27;s borders. In one run, ours lie about 3 millimeters off on days 3 and 5, and 5 on day 7, on a plate taken as 85 wide.</p>
+<p>Inferred from the flask&#x27;s counts: rock gets a fifth as many cells from its food. Chosen: the overall growth speed, and how much toxin is copied along, which nobody measured: 30 times the cells&#x27; share, picked so that the scrambled plate came out right. Scissors sometimes mutate into paper, as the authors saw (rate from another study).</p>
+<p>A check passes within a factor of 3 or, where the lab found none, below 630,000 cells. Some numbers were set from these same counts, so the score measures fit. All versions in the video use the final rates; simpler ones might do better with their own.</p>
+<p>The toy is adapted from Reichenbach and colleagues. Every birth, killing and hop is simulated singly. In the bacteria model, one individual means about 900 cells.</p>
+<p>The simulator, ezgillespz, is free for non-commercial research and teaching at not-for-profit educational institutions: <a href="https://github.com/rpdanko/ezgillespz">https://github.com/rpdanko/ezgillespz</a>. Our scripts are under the MIT license. Models, videos and text were made with the help of Claude, an AI model by Anthropic.</p>
+<h2 id="references">References</h2>
+<ul class="refs"><li>B. Kerr, M. A. Riley, M. W. Feldman and B. J. M. Bohannan. Local dispersal promotes biodiversity in a real-life game of rock-paper-scissors. Nature 418, 171-174 (2002).</li><li>T. Reichenbach, M. Mobilia and E. Frey. Mobility promotes and jeopardizes biodiversity in rock-paper-scissors games. Nature 448, 1046-1049 (2007).</li><li>F. Calcuttawala and colleagues. Antimicrobial Agents and Chemotherapy 59, 152-158 (2015), doi 10.1128/AAC.04122-14. Our mutation rate lies between the two they measured.</li><li>R. Danko, A. Kutuva and J. R. Faeder. ezgillespz: exact stochastic simulation of BioNetGen models on GPUs and CPUs. <a href="https://github.com/rpdanko/ezgillespz">https://github.com/rpdanko/ezgillespz</a> ©2026, University of Pittsburgh.</li></ul>
+</main>
+<script>(function(){var calm=window.matchMedia("(prefers-reduced-motion: reduce)"),v=document.querySelectorAll("video");
+if(!("IntersectionObserver" in window))return;
+var io=new IntersectionObserver(function(es){es.forEach(function(e){var x=e.target;if(e.isIntersecting){if(!calm.matches&&!x.dataset.held){var p=x.play();if(p)p.catch(function(){})}}
+else if(!x.paused){x.dataset.auto="1";x.pause()}})},{threshold:.5});
+v.forEach(function(x){x.muted=true;io.observe(x);x.addEventListener("pause",function(){if(x.dataset.auto)delete x.dataset.auto;else x.dataset.held="1"});x.addEventListener("play",function(){delete x.dataset.held})})}());</script>
+<script src="panel.js"></script>
+<script src="live/hero.js"></script>
+</body>
+</html>

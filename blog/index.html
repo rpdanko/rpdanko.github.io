@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blog · Robin P. Danko</title>
+<meta name="description" content="Posts by Robin P. Danko.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="icon" href="../avatar.jpg">
+<link rel="stylesheet" href="../style.css">
+<style>
+.blog { max-width: 820px; margin: 0 auto; padding: 28px clamp(20px, 5vw, 48px) 90px; }
+.blog nav { display: flex; justify-content: space-between; align-items: center; font: 500 13px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; }
+.blog nav a { text-decoration: none; }
+.blog .mark { font: 800 22px/1 var(--display); letter-spacing: -.02em; text-transform: none; }
+.blog .mark::after { content: "."; color: var(--hi); }
+.blog h1 { margin: 70px 0 34px; font: 800 clamp(44px, 9vw, 84px)/1 var(--display); letter-spacing: -.03em; }
+.post { display: block; text-decoration: none; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--panel); }
+.post:hover { border-color: var(--hi); color: var(--paper); }
+.post img { display: block; width: 100%; height: auto; }
+.post div { padding: 22px 24px 26px; }
+.post time { font: 400 13px/1 var(--mono); color: var(--lo); }
+.post h2 { margin: 12px 0 10px; font: 800 clamp(24px, 4vw, 34px)/1.12 var(--display); }
+.post p { margin: 0; color: var(--mute); }
+</style>
+</head>
+<body>
+<main class="blog">
+  <nav aria-label="Site"><a class="mark" href="../" aria-label="Robin P. Danko, home">rpd</a><a href="../">Home</a></nav>
+  <h1>Blog</h1>
+  <a class="post" href="rock-paper-scissors/">
+    <img src="rock-paper-scissors/opening.jpg" width="1280" height="720" alt="The simulated game: red, teal and yellow spirals chasing each other.">
+    <div><time datetime="2026-12-25">December 25, 2026</time><h2>The bacteria that play rock, paper, scissors</h2><p>Three strains of E. coli really do play it. Keep neighbors together and all three last the week. Scramble them, and only one can still be found.</p></div>
+  </a>
+</main>
+</body>
+</html>
