@@ -181,7 +181,7 @@
   resize();
   let rz = 0;
   addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(resize, 120); });
-  const wake = () => { schedule(); waves.wake(); };
+  const wake = () => { schedule(); waves.wake(); towns.wake(); };
   document.addEventListener('visibilitychange', wake);
   new IntersectionObserver(e => { visible = e[0].isIntersecting; wake(); }).observe(hero);
 
@@ -233,6 +233,65 @@
     };
   })();
 
+  /* ------------------------------------------------------------------
+     Hero, third model: the toy town of the measles post, once per tile. Same rules, same start, different chance.
+     The post's own simulator (town.js) does the work, one infection or recovery at a time; fetched when first needed.
+     ------------------------------------------------------------------ */
+  const towns = (() => {
+    const c = document.getElementById('towns'), g = c.getContext('2d'), P = 4, TW = 40, TH = 25, GAP = 3;     // a person is a dot in P x P pixels
+    const DAYS = 6, HOLD = 3, CUT = 200, INK = [[35, 41, 54], [255, 179, 71], [70, 108, 184]];               // days a second; seconds between rounds
+    const out = ['o-t', 'o-fizz', 'o-swept', 'o-seed'].map(i => document.getElementById(i));
+    let on = false, loading = null, sims = [], img = null, nx = 0, day = 0, held = 0, pid = 0, prev = 0, told = 0;
+    const load = () => loading = loading || new Promise((ok, no) => {
+      const s = document.createElement('script');
+      s.src = 'blog/one-sick-traveler/town.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s);
+    }).catch(e => { loading = null; throw e; });
+    function draw() {
+      const w = img.width, px = img.data;
+      sims.forEach((s, k) => {
+        const x0 = ((k % nx) * (TW + GAP) + 1) * P, y0 = (Math.floor(k / nx) * (TH + GAP) + 1) * P;
+        for (let p = 0; p < 1000; p++) {
+          const q = INK[s.is[p]], x = x0 + (p % TW) * P, y = y0 + Math.floor(p / TW) * P;
+          for (let j = 0; j < P - 1; j++) for (let i = 0; i < P - 1; i++) { const o = 4 * ((y + j) * w + x + i); px[o] = q[0]; px[o + 1] = q[1]; px[o + 2] = q[2]; px[o + 3] = 255; }
+        }
+      });
+      g.putImageData(img, 0, 0);
+    }
+    function tell() {
+      out[0].textContent = Math.floor(day);
+      out[1].textContent = sims.filter(s => !s.I && s.size() < CUT).length;
+      out[2].textContent = sims.filter(s => s.size() >= CUT).length;
+    }
+    function fresh() {
+      const r = c.getBoundingClientRect(), seed = (Math.random() * 4294967296) >>> 0;
+      nx = r.width < 700 ? 3 : 6;
+      const ny = Math.max(2, Math.ceil(nx * (TW + GAP) * r.height / Math.max(1, r.width) / (TH + GAP)));
+      c.width = (nx * (TW + GAP) - GAP + 2) * P; c.height = (ny * (TH + GAP) - GAP + 2) * P;
+      img = g.createImageData(c.width, c.height);
+      sims = Array.from({ length: nx * ny }, (_, k) => new window.OutbreakTown.Sim(seed, k + 1));
+      day = 0; held = 0;
+      out[3].textContent = '0x' + seed.toString(16).padStart(8, '0');
+      if (reduce) { sims.forEach(s => s.finish()); day = Math.max(...sims.map(s => s.t)); }
+      draw(); tell();
+    }
+    function loop(now) {
+      pid = 0;
+      const dt = Math.min(0.05, (now - prev) / 1000); prev = now;
+      if (sims.some(s => s.I)) {
+        day += dt * DAYS; sims.forEach(s => s.until(day)); draw();
+        if (now - told > 110) { told = now; tell(); }
+      } else { if (!held) tell(); held += dt; if (held > HOLD) fresh(); }
+      wake();
+    }
+    function wake() {
+      if (!on || reduce || userPaused || !visible || document.hidden || pid) return;
+      prev = performance.now();
+      pid = requestAnimationFrame(t => { prev = Math.min(prev, t - 16); loop(t); });
+    }
+    document.getElementById('o-new').addEventListener('click', () => { if (on) fresh(); });
+    return { wake, load, secs: () => 25, start: () => load().then(() => { fresh(); on = true; wake(); }), stop: () => { on = false; } };
+  })();
+
   /* The models take turns. To add one: a tab and a .readout in index.html, and an entry here with
      start() (a promise is fine), stop(), secs() on screen, a class for the header, and load() to fetch early. */
   const schlogl = {
@@ -240,7 +299,7 @@
     start: () => { active = true; reseed((Math.random() * 4294967296) >>> 0); disp.fill(0); if (reduce) staticRender(); schedule(); },
     stop: () => { active = false; }
   };
-  const SCENES = [{ m: schlogl, cls: 'show-schlogl' }, { m: waves, cls: 'show-waves' }];
+  const SCENES = [{ m: schlogl, cls: 'show-schlogl' }, { m: waves, cls: 'show-waves' }, { m: towns, cls: 'show-towns' }];
   const tabs = [...document.querySelectorAll('#tabs button')], outs = [...document.querySelectorAll('.deck .readout')];
   let cur = 0, spent = 0, busy = false;
   function show(k) {

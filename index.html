@@ -18,6 +18,7 @@
     <canvas id="ssa" aria-hidden="true"></canvas>
     <canvas id="hist" aria-hidden="true"></canvas>
     <canvas id="waves" aria-hidden="true"></canvas>
+    <canvas id="towns" aria-hidden="true"></canvas>
     <div class="scrim" aria-hidden="true"></div>
     <div class="axis" aria-hidden="true">
       <span class="tick hi" style="top:25.7%">x ≈ 565 · high state</span>
@@ -54,6 +55,7 @@
   <div class="tabs" id="tabs" role="group" aria-label="Which model to show">
     <button type="button" aria-pressed="true">Schlögl model<i></i></button>
     <button type="button" aria-pressed="false">Rock, paper, scissors<i></i></button>
+    <button type="button" aria-pressed="false">Measles outbreaks<i></i></button>
   </div>
   <div class="readout">
     <p class="live"><span class="dot" aria-hidden="true"></span>Live in your browser: the Schlögl model, Gillespie's direct method. Each line is one trajectory.</p>
@@ -79,6 +81,19 @@
     <div class="controls">
       <button type="button" id="w-mix">Scramble</button>
       <button type="button" id="w-new">New seed</button>
+      <button type="button" class="b-pause" aria-pressed="false">Pause</button>
+    </div>
+  </div>
+  <div class="readout off">
+    <p class="live"><span class="dot" aria-hidden="true"></span>Live in your browser: one sick person in a made-up town of 1,000, many times over. Gold is infected, blue has recovered. <a class="more" href="blog/one-sick-traveler/">Read the post&nbsp;→</a></p>
+    <dl>
+      <div><dt>day</dt><dd id="o-t">0</dd></div>
+      <div><dt>fizzled</dt><dd id="o-fizz">0</dd></div>
+      <div><dt>swept through</dt><dd id="o-swept">0</dd></div>
+      <div><dt>seed</dt><dd id="o-seed">–</dd></div>
+    </dl>
+    <div class="controls">
+      <button type="button" id="o-new">New seed</button>
       <button type="button" class="b-pause" aria-pressed="false">Pause</button>
     </div>
   </div>

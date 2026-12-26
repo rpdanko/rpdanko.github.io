@@ -1,0 +1,45 @@
+/* The live town. Every class begins with tw-, and nothing outside .tw-root is touched. */
+.tw-root{box-sizing:border-box;width:100%;padding:clamp(18px,3vw,32px) clamp(16px,3vw,36px);background:#080c14;color:#f2f4f8;border-radius:14px;
+ font:400 16px/1.45 var(--sans,"Segoe UI",system-ui,sans-serif);text-align:left;-webkit-text-size-adjust:100%}
+.tw-root *{box-sizing:border-box}
+.tw-root p,.tw-root dl,.tw-root dd,.tw-root ul,.tw-root .tw-title{margin:0;padding:0}
+.tw-root .tw-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px 28px;margin-bottom:14px}
+.tw-root .tw-say{flex:1 1 auto;min-width:0}
+.tw-root .tw-status{font-size:clamp(24px,3.4vw,38px);line-height:1.12;font-weight:700;letter-spacing:-.01em;color:#f2f4f8}
+.tw-root .tw-sub{margin-top:5px;color:#a9b0bf;min-height:1.45em}
+.tw-root .tw-now{display:flex;gap:26px;flex:none;text-align:right}
+.tw-root .tw-now dt{font-size:14px;line-height:1.3;color:#a9b0bf;font-weight:400}
+.tw-root .tw-now dd{font-size:clamp(24px,3.4vw,38px);line-height:1.15;font-weight:700;font-variant-numeric:tabular-nums;color:#f2f4f8}
+.tw-root .tw-ever{color:#ffb347!important;min-width:3.2ch}.tw-root .tw-day{min-width:3ch}
+.tw-root canvas{display:block;width:100%;border-radius:0;background:none}
+.tw-root .tw-key{list-style:none;display:flex;flex-wrap:wrap;gap:4px 24px;margin-top:12px;font-size:15px;color:#d5d9e2}
+.tw-root .tw-key li{display:flex;align-items:center;margin:0;white-space:nowrap}
+.tw-root .tw-key b{display:inline-block;min-width:3.4ch;margin-left:6px;font-variant-numeric:tabular-nums;color:#f2f4f8}
+.tw-root .tw-key i{flex:none;display:inline-block;border-radius:50%;margin-right:8px}
+.tw-root .tw-i1{width:13px;height:13px;background:#ffb347;box-shadow:0 0 7px #ff963c}.tw-root .tw-i2{width:10px;height:10px;background:#5c8ee6}
+.tw-root .tw-i0{width:7px;height:7px;background:#5a667f}.tw-root .tw-ring{width:13px;height:13px;border:1.5px solid #f2f4f8}
+.tw-root .tw-note,.tw-root .tw-small{margin-top:8px;font-size:14px;color:#a9b0bf}
+.tw-root .tw-btns{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 26px}
+.tw-root .tw-btn{appearance:none;margin:0;min-height:52px;padding:0 22px;border:1.5px solid #59627a;border-radius:999px;background:none;color:#f2f4f8;
+ font:600 17px/1 var(--sans,"Segoe UI",system-ui,sans-serif);cursor:pointer;touch-action:manipulation}
+.tw-root .tw-new{padding:0 34px;font-size:19px;background:#ffb347;border-color:#ffb347;color:#14100a}
+.tw-root .tw-btn:hover{border-color:#f2f4f8}.tw-root .tw-new:hover{background:#ffc470}
+.tw-root .tw-btn:focus-visible{outline:3px solid #f2f4f8;outline-offset:3px}
+.tw-root .tw-btn[aria-disabled=true]{color:#7b8498;border-color:#343c4e;cursor:default}
+.tw-root .tw-tally{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 24px;margin-bottom:12px}
+.tw-root .tw-title{font:600 18px/1.3 var(--sans,"Segoe UI",system-ui,sans-serif);letter-spacing:0;color:#f2f4f8}
+.tw-root .tw-counts{display:flex;flex-wrap:wrap;gap:4px 22px;color:#d5d9e2}
+.tw-root .tw-counts b{font-size:20px;font-variant-numeric:tabular-nums;color:#f2f4f8;margin-left:4px}
+.tw-root .tw-counts i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:8px}
+.tw-root .tw-c0{background:#c3c9d6}.tw-root .tw-c1{background:#5c8ee6}
+.tw-root .tw-gap{margin-top:8px;color:#d5d9e2}.tw-root .tw-seed{white-space:nowrap;font-variant-numeric:tabular-nums}
+.tw-root .tw-live{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (max-width:640px){
+ .tw-root .tw-head{flex-direction:column-reverse}.tw-root .tw-now{width:100%;justify-content:flex-start;text-align:left}
+ .tw-root .tw-now div{display:flex;align-items:baseline;gap:8px}.tw-root .tw-now dd{font-size:22px}
+ .tw-root .tw-key{display:grid;grid-template-columns:auto auto;justify-content:start}
+ .tw-root .tw-new{flex:1 1 100%}.tw-root .tw-many,.tw-root .tw-pause{flex:1 1 0;padding:0 10px}
+}
+@media (max-width:374px){.tw-root .tw-key{gap:4px 10px;font-size:14px}.tw-root .tw-key b{min-width:0;margin-left:4px}.tw-root .tw-key i{margin-right:6px}}
+/* Windows high contrast swaps the ground to white and wipes the key; the pictures are drawn for a dark ground, so keep it */
+@media (forced-colors:active){.tw-root{forced-color-adjust:none}}

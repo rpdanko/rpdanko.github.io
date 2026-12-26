@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One sick traveler, a thousand futures</title>
+<meta name="description" content="Somebody gets off a plane with measles. How many people catch it?">
+<meta property="og:type" content="article">
+<meta property="og:title" content="One sick traveler, a thousand futures">
+<meta property="og:description" content="Somebody gets off a plane with measles. How many people catch it?">
+<meta property="og:image" content="https://rpdanko.github.io/blog/one-sick-traveler/town.jpg">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="720">
+<meta property="og:image:alt" content="Forty small pictures of the same simulated town on day 51. In 24 of them the outbreak is over, most after one to seven cases. In the others gold lights, the people infected now, spread over blue areas where people have recovered; the largest has 529 cases so far.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="One sick traveler, a thousand futures">
+<meta name="twitter:description" content="Somebody gets off a plane with measles. How many people catch it?">
+<meta name="twitter:image" content="https://rpdanko.github.io/blog/one-sick-traveler/town.jpg">
+<meta property="og:url" content="https://rpdanko.github.io/blog/one-sick-traveler/">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&amp;family=IBM+Plex+Mono:wght@400;500&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&amp;family=IBM+Plex+Mono:wght@400;500&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet"></noscript>
+<script>document.documentElement.className="js"</script>
+<style>
+/* the look of the first post (ep01_rps/post_1225: visuals/page.css + live/site.css), only what this page uses. The live town brings its own town.css. */
+:root{color-scheme:light dark;--bg:#f5f2ea;--ink:#16181c;--dim:#5d5b54;--line:#d9d4c6;--card:#ebe6da;--rule:#c26a00;--hot:#8f4e00;
+--display:"Bricolage Grotesque","Arial Narrow",system-ui,sans-serif;--sans:"IBM Plex Sans",system-ui,"Segoe UI",Roboto,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Consolas,Menlo,monospace}
+@media (prefers-color-scheme:dark){:root{--bg:#0b0c0e;--ink:#ece8df;--dim:#98958d;--line:#262a31;--card:#131519;--rule:#ffb347;--hot:#ffb347}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1.125rem/1.65 var(--sans);text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased;font-variant-numeric:lining-nums}
+main{display:grid;grid-template-columns:minmax(1.25rem,1fr) minmax(0,40rem) minmax(1.25rem,1fr);padding:3.2rem 0 5rem}
+main>*{grid-column:2;min-width:0}
+h1,h2,h3{font-family:var(--display);text-wrap:balance}
+h2{font-weight:800;font-size:clamp(1.8rem,4vw,2.5rem);line-height:1.05;letter-spacing:-.03em;margin:4rem 0 1.1rem}
+main>h2:first-child{margin-top:0}
+h3{font-weight:600;font-size:1.25rem;line-height:1.3;letter-spacing:-.015em;margin:2rem 0 .5rem}
+p{margin:0 0 1.15rem;text-wrap:pretty}
+main ul,main ol{margin:0 0 1.3rem;padding-left:1.3rem}main li{margin:.45rem 0}
+main a{color:var(--ink);text-decoration-color:color-mix(in srgb,var(--rule) 75%,transparent);text-underline-offset:3px;overflow-wrap:anywhere}
+main a:hover{color:var(--hot)}
+a:focus-visible,.copy:focus-visible,pre:focus-visible,video:focus-visible{outline:2px solid var(--rule);outline-offset:3px;border-radius:4px}
+::selection{background:#ffb347;color:#0b0c0e}
+figure{margin:0}
+main figure{grid-column:1/-1;justify-self:center;width:min(100% - 2.5rem,58rem);margin:1.6rem 0 2.2rem}
+main figure img,main figure video,main figure picture{display:block;width:100%;height:auto;border-radius:12px;background:#0b0c0e}
+figcaption{max-width:40rem;margin:.75rem auto 0;font-size:.95rem;line-height:1.5;color:var(--dim)}
+.code{position:relative;margin:0 0 1.15rem}
+pre{margin:0;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:3.3rem 1.1rem 1rem;overflow-x:auto;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
+code{font:.86em/1.5 var(--mono)}pre code{font-size:.85rem}
+p code,li code{background:var(--card);border-radius:4px;padding:.1em .3em}
+.copy{position:absolute;top:.6rem;right:.6rem;min-height:2.2rem;padding:0 1rem;border:0;border-radius:999px;background:var(--ink);color:var(--bg);font:500 .8rem/1 var(--mono);cursor:pointer}
+.copy[hidden]{display:none}
+.refs{font-size:.9rem;line-height:1.5;color:var(--dim)}
+.todo{display:grid;place-items:center;min-height:15rem;padding:2rem;border:3px dashed #c26a00;border-radius:12px;background:#ffdf6b;color:#201a00;font:500 1rem/1.5 var(--mono);text-align:center}
+/* opening: always dark, as on the first post */
+#hero{color:#ece8df;background:#0b0c0e;color-scheme:dark;padding-bottom:clamp(28px,4vw,48px)}
+.top{display:flex;justify-content:space-between;align-items:center;padding:22px clamp(20px,4vw,48px);font:500 13px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.top a{color:#ece8df;text-decoration:none;padding:12px 0;margin:-12px 0}.top a:hover{color:#ffb347}.top div{display:flex;gap:clamp(14px,2.4vw,30px)}
+.top .mark{font:800 22px/1 var(--display);letter-spacing:-.02em;text-transform:none}.top .mark::after{content:".";color:#ffb347}
+.say1,.stagebox{width:min(100% - 2.5rem,64rem);margin:0 auto}.say1{padding:clamp(28px,3.4vw,48px) 0 clamp(20px,2.4vw,30px)}
+.say1 .by{margin:0 0 18px;font:400 13px/1.5 var(--mono);letter-spacing:.04em;color:#3fd0c0}
+.say1 h1{margin:0;font-weight:800;font-size:clamp(40px,5vw,66px);line-height:.95;letter-spacing:-.04em}
+.ask{margin:18px 0 0;max-width:40rem;font-size:clamp(1.15rem,2vw,1.4rem);line-height:1.45}
+.stagebox .still{display:block;width:100%;height:auto;border-radius:12px}
+.stagebox figcaption{margin:.75rem 0 0;color:#a3a098}
+.stagebox .todo{margin-bottom:12px;min-height:0;padding:.8rem}
+@media (max-width:40rem){main{padding-top:2.4rem}main figure{width:calc(100% - 1rem)}main figcaption{padding:0 .75rem}h2{margin-top:3.2rem}}
+main figure .onpaper{display:none}
+/* room kept for the live town, so that the text below does not jump when it starts */
+.js #town{min-height:990px;border-radius:14px;background:#080c14}@media (max-width:1099px){.js #town{min-height:860px}}@media (max-width:640px){.js #town{min-height:1000px}}
+@media print{.copy,main figure video,.js .tw-root .tw-btns{display:none}main figure .onpaper{display:block}#hero{-webkit-print-color-adjust:exact;print-color-adjust:exact}pre{padding-top:1rem}main figure,li{break-inside:avoid}h2{break-after:avoid}}
+</style>
+<link rel="stylesheet" href="town.css">
+</head>
+<body>
+<header id="hero">
+<nav class="top" aria-label="Site"><a class="mark" href="https://rpdanko.github.io/" aria-label="Robin P. Danko, home">rpd</a><div><a href="https://rpdanko.github.io/">Home</a><a href="https://rpdanko.github.io/blog/">Blog</a></div></nav>
+<div class="say1"><p class="by">Robin P. Danko · <time datetime="2026-12-26">December 26, 2026</time></p><h1>One sick traveler, a thousand futures</h1>
+<p class="ask">Somebody gets off a plane with measles. How many people catch it?</p></div>
+<figure class="stagebox" id="opening"><div id="town"></div><noscript><img class="still" src="video.jpg" width="1920" height="1080" alt="Forty small pictures of the same simulated town on day 51. In 24 of them the outbreak is over, most after one to seven cases. In the others gold lights, the people infected now, spread over blue areas where people have recovered; the largest has 529 cases so far."><figcaption>The same town, the same first patient, 40 times. Gold: infected now. Blue: recovered. Cases: everyone infected so far. In this picture people move only between neighboring blocks, so outbreaks grow more slowly.</figcaption></noscript></figure>
+</header>
+<main>
+<p>Between 1997 and 1999, measles kept turning up in the United States. The records list 165 outbreaks, each traced, as far as anyone could tell, to one first patient.</p>
+<p>In 122 of them, nobody else got sick. One reached 33 people. In Canada, around the same time, one reached 155.</p>
+<p>Same disease, same kind of start. How much of the difference is chance alone?</p>
+<h2 id="a-town-you-can-rerun">A town you can rerun</h2>
+<p>We can try to understand outbreaks through simulation without waiting for one to happen. A simulated town can run through 10,000 virtual outbreaks without harming a soul.</p>
+<p>We start with a town of 1,000 people, and nobody is immune. At the start, a sick person infects two others on average. Then they recover, and can&#x27;t catch it again.</p>
+<p>In 5,018 futures the outbreak fizzled out. In the other 4,982 it swept through town and reached about 795 people.</p>
+<p>It&#x27;s nearly a coin toss, and it is usually decided early, while only a few people are sick. If the first few happen to recover before passing it on, it fizzles.</p>
+<p>The average over all futures is 397 people, but not one future came anywhere near that.</p>
+<h2 id="now-the-real-outbreaks">Now the real outbreaks</h2>
+<p>Our toy town is far too gloomy. Real measles mostly met people who were immune, usually from a vaccine. So we lowered the number each patient infects until it suited the American records best: about one person for every two patients.</p>
+<p>Now no outbreak sweeps through town. But the model expects 109 of the 165 first patients to infect nobody, and there were 122. Real outbreaks fizzled more often than ours.</p>
+<p>So we tried making the model more realistic. We gave it the measured course of measles: about 8 days before a patient is infectious, then about 5 days of being infectious.</p>
+<p>It got worse: only 102 infected nobody. Now everyone was sick for about the same time, so our people were even more alike.</p>
+<figure><video width="1280" height="720" data-tall="story_tall.mp4" data-tallposter="story_tall.jpg" data-tallsize="720 1140" muted loop playsinline controls preload="none" poster="story_web.jpg" aria-label="Silent film in five steps. Each step first draws the model&#x27;s three rules and what changes in them: how many people a patient infects, how long the illness takes, how much patients differ. Then it sets the measured outbreaks beside simulated ones, every outbreak a small cluster of dots, with bars below counting how many reached each size. 1, nobody is immune: far too big. 2, most people are immune: closer, but too few first patients infect nobody. 3, measured timing: worse. 4, people differ: the bars match the American records. 5, Canada, not fitted: the bars match again, except for one outbreak of 155 people."><source src="story_web.mp4" type="video/mp4"><img src="story_web.jpg" width="1280" height="720" alt="Silent film in five steps. Each step first draws the model&#x27;s three rules and what changes in them: how many people a patient infects, how long the illness takes, how much patients differ. Then it sets the measured outbreaks beside simulated ones, every outbreak a small cluster of dots, with bars below counting how many reached each size. 1, nobody is immune: far too big. 2, most people are immune: closer, but too few first patients infect nobody. 3, measured timing: worse. 4, people differ: the bars match the American records. 5, Canada, not fitted: the bars match again, except for one outbreak of 155 people."></video><img class="onpaper" src="story_web.jpg" width="1280" height="720" alt="Silent film in five steps. Each step first draws the model&#x27;s three rules and what changes in them: how many people a patient infects, how long the illness takes, how much patients differ. Then it sets the measured outbreaks beside simulated ones, every outbreak a small cluster of dots, with bars below counting how many reached each size. 1, nobody is immune: far too big. 2, most people are immune: closer, but too few first patients infect nobody. 3, measured timing: worse. 4, people differ: the bars match the American records. 5, Canada, not fitted: the bars match again, except for one outbreak of 155 people."><figcaption>Each version against the real outbreaks, then Canada</figcaption></figure>
+<h2 id="people-differ">People differ</h2>
+<p>What was missing? Our simulated people were too alike.</p>
+<p>So we let some infect many and most infect nobody, an idea other researchers had already used for measles in 2005. That took one more adjustable number, fitted to the same records. The model now expects 122, and the other outbreak sizes fit too.</p>
+<p>In this model, 74 patients in 100 infect nobody. The most infectious tenth do about half of all the infecting.</p>
+<p>Why would people differ so much? The same researchers looked at 37 superspreading events, across 11 infections, where one person infected unusually many. The most common cause was an illness that had been missed or mistaken for something else. So a superspreader may just be someone whose illness nobody has spotted yet. It also matters where they are: with measles, one community may be well vaccinated and the next one not. Our records can&#x27;t tell these reasons apart.</p>
+<p>Then we tried Canada, changing nothing. The model expected 36 first patients out of 49 to infect nobody. There were 35. (Our simpler versions come close here too, so it&#x27;s a gentle test.)</p>
+<figure><picture><source media="(max-width: 40rem)" srcset="match_tall.png" width="900" height="2740"><img src="match_wide.png" width="1600" height="900" alt="Three charts. Left, the United States, fitted: 122 outbreaks of one person, then 13, 16, 10 and 4 of two, three to four, five to nine, and ten or more people; the model&#x27;s bars agree within their ranges. Middle, Canada, not fitted: 35, 5, 4, 2 and 3 outbreaks, again within the model&#x27;s ranges. Right, the share of outbreaks that reach each size: small Canadian outbreaks lie near the model&#x27;s green line, but the large ones sit far above it, up to one of 155 people. A dashed line, for a model where everyone is alike, falls away even sooner." loading="lazy"></picture><figcaption>Gold: real outbreaks. Green: our model. The last chart shows the big Canadian outbreaks sitting far above our green line.</figcaption></figure>
+<h2 id="where-we-got-it-wrong">Where we got it wrong</h2>
+<p>That outbreak of 155? Our model says the largest of 49 should reach somewhere between 5 and 48 people. It gives an outbreak of 155 a very small chance, somewhere around 1 in 600 even if we allow for uncertainty in our numbers.</p>
+<p>That&#x27;s hard to blame on bad luck. Something is missing, and it&#x27;s missing again in later Canadian records. From 2002 to 2013, 5 of 130 outbreaks grew beyond 30 people. Our model expects less than one.</p>
+<p>A higher average would help. The paper we took the table from estimates about 0.8 infections per patient in Canada, against 0.5 in the United States. But that only moves the question: why would it be higher there?</p>
+<p>We also tried 872 American outbreaks from 2001 to 2019, single cases included, changing nothing. Up to about 50 people, the model comes fairly close. But seven grew to 50 or more, and it expects less than one. At least five of those seven were in close-knit communities with low vaccination.</p>
+<p>Our best guess is that places differ too. Most outbreaks start where nearly everyone is vaccinated. A few start in a community where hardly anyone is. When we added such communities, the model expected about 3 of the later Canadian outbreaks to pass 30 people, where 5 did. But the same share of such communities would give about 19 of the large American ones, where there were 7. We tried that after seeing the misfit, so it&#x27;s a suggestion and not a test.</p>
+<p>Then we found that the Canadian researchers had seen something like it. In their records from 1998 to 2001, long chains of measles happened only in communities that refused vaccination.</p>
+<p>The American records can&#x27;t settle it. A model where only places differ fits them about as well. You would need to know who infected whom.</p>
+<h2 id="what-the-vaccination-records-say">What the vaccination records say</h2>
+<p>But we could look for communities like that in the vaccination records. So we did.</p>
+<p>Our first thought was that Canada simply has more of them. We found no sign of that. In southern Alberta in 2013, one school had 17 percent of its seven-year-olds fully vaccinated and others had all of them. American schools vary just as widely.</p>
+<p>So we turned to American records. The Wall Street Journal has gathered vaccination rates school by school, and 15 states had all the numbers we needed.</p>
+<figure><picture><source media="(max-width: 40rem)" srcset="schools_tall.png" width="900" height="1130"><img src="schools_wide.png" width="1600" height="900" alt="One dot for each of 20,795 American schools, placed by the share of its children vaccinated against measles. Most crowd together above 90 percent. 1,110 schools are below 80 percent, scattered all the way down to 1 percent; they hold 4 in every 100 children." loading="lazy"></picture><figcaption>Most schools sit at the right edge, where nearly every child is vaccinated. But 1,110 of them are below 80 percent.</figcaption></figure>
+<p>We put all 20,795 schools into the model. The first patient is an unvaccinated child at one of them. Measles spreads mostly inside the school, and now and then to another school in the same county. Before running it, we wrote down what would count as success.</p>
+<p>It failed, and not in the way we expected.</p>
+<figure><video width="1280" height="720" data-tall="records_tall.mp4" data-tallposter="records_tall.jpg" data-tallsize="720 1140" muted loop playsinline controls preload="none" poster="records_web.jpg" aria-label="Silent film that carries on from the first one, again showing what changes in the model before each result: 10 patients infect about 4 others in a school with 95 percent vaccinated, 10 at 80 percent, 18 at 60 percent. Real outbreaks stand beside simulated ones, with bars below. 6, 872 more American outbreaks: seven reached 50 people or more, the model expects fewer than one. 7, twenty thousand real schools appear as dots, 1,110 of them below 80 percent vaccinated; with these in the model, about 40 outbreaks reach 50 people, many of them huge. 8, every school slides to its state&#x27;s average, and the big outbreaks fall back to about 7."><source src="records_web.mp4" type="video/mp4"><img src="records_web.jpg" width="1280" height="720" alt="Silent film that carries on from the first one, again showing what changes in the model before each result: 10 patients infect about 4 others in a school with 95 percent vaccinated, 10 at 80 percent, 18 at 60 percent. Real outbreaks stand beside simulated ones, with bars below. 6, 872 more American outbreaks: seven reached 50 people or more, the model expects fewer than one. 7, twenty thousand real schools appear as dots, 1,110 of them below 80 percent vaccinated; with these in the model, about 40 outbreaks reach 50 people, many of them huge. 8, every school slides to its state&#x27;s average, and the big outbreaks fall back to about 7."></video><img class="onpaper" src="records_web.jpg" width="1280" height="720" alt="Silent film that carries on from the first one, again showing what changes in the model before each result: 10 patients infect about 4 others in a school with 95 percent vaccinated, 10 at 80 percent, 18 at 60 percent. Real outbreaks stand beside simulated ones, with bars below. 6, 872 more American outbreaks: seven reached 50 people or more, the model expects fewer than one. 7, twenty thousand real schools appear as dots, 1,110 of them below 80 percent vaccinated; with these in the model, about 40 outbreaks reach 50 people, many of them huge. 8, every school slides to its state&#x27;s average, and the big outbreaks fall back to about 7."><figcaption>The film carries on where the last one stopped: more outbreaks, then real schools, then every school at its state&#x27;s average</figcaption></figure>
+<p>We had been asking why a few outbreaks grow so big. With real schools in it, our main version made too many big ones: about 40 of 50 people or more, where the records show 7. Half of them passed 2,100 people. The largest real one reached 697.</p>
+<p>Then we gave every school its state&#x27;s average, as if no school stood out. The big outbreaks dropped to about 7. In our model, a few schools make nearly all the difference: more than nine in ten of the big outbreaks began in a school below 80 percent.</p>
+<p>So the puzzle turned around. Schools like these could feed far more big outbreaks than we see. What stops them?</p>
+<p>One answer may be people. Our model has no quarantine, no closed schools, no rush to vaccinate, and real outbreaks are fought. But we haven&#x27;t tested that, and there are other possibilities. Some children listed as unvaccinated may only be missing paperwork.</p>
+<p>If you study outbreaks and can see what we&#x27;re missing, I&#x27;d love to hear from you: <a href="mailto:r.danko@pitt.edu">r.danko@pitt.edu</a>.</p>
+<h2 id="what-an-average-can-t-tell-you">What an average can&#x27;t tell you</h2>
+<p>So how much is chance alone? In our toy town, all of it. In the real records, chance does a lot, but once we used the real timing of measles, it wasn&#x27;t enough on its own. People differ, or places do, and perhaps both.</p>
+<p>On average, each American outbreak reached 2 people, the first patient included, but most first patients infected no one, and a few spread much more.</p>
+<p>The average hides all of that. To see it, you have to look at every outbreak, even the ones where nothing happened.</p>
+<h2 id="try-it">Try it</h2>
+<p>The code is on GitHub, in <a href="https://github.com/rpdanko/12-days-of-modelling/tree/main/02-measles-outbreaks">12 days of modelling</a>. <a href="model.py" download><code>model.py</code></a> runs 10,000 futures of the toy town, no measles data needed. It needs our simulator, ezgillespz (link below). Change one line and guess first: how many futures will sweep through town? (Your counts will differ a little from ours.)</p>
+<div class="code"><button type="button" class="copy" hidden>Copy</button><pre tabindex="0" role="region" aria-label="Code"><code>PASSED_ON = 2.0      # people one patient infects at the start: try 1.2, then 5</code></pre></div>
+<h2 id="how-we-did-it">How we did it</h2>
+<p>The toy&#x27;s numbers (1,000 people, two infections each, seven days sick on average) were chosen for illustration.</p>
+<p>Counts: Blumberg and Lloyd-Smith, Table 1. We read their paper, not the original reports. Only 107 of the 165 American outbreaks were classed as imported, so some earlier cases may have been missed. What the Canadian researchers saw is from King and colleagues, as described in the 2005 study&#x27;s supplement. The 872 later American outbreaks are the single cases, pairs and outbreaks in Tables 1 and 2 of Mathis and colleagues. With the Canadian estimate (0.82 infections per patient), the model expects about 4 of the 130 later outbreaks to pass 30 people. That estimate leans heavily on the outbreak of 155: without it, we get about 0.6, and the model expects about 1. The model has no outbreak control in it: no quarantine, no extra vaccination.</p>
+<p>Fitted to the American table: how many people a patient infects on average (0.51), and how much people differ. Canada was not used in the fit, but we had seen its table beforehand. The 2005 study drew on the same American and Canadian outbreaks, so our match is not independent support for its idea.</p>
+<p>The school records are from 2017-18 or 2018-19 and cover 8.8 million children in 15 states. We assumed the vaccine protects 97 in 100, that one contact in ten is with someone elsewhere in the county, and that people differ about as much as in our earlier model. How easily measles spreads was set so that the American share of first patients infect nobody (122 of 165). Some states list only kindergarten; there we multiplied by six to stand for a whole school. Adults and families are left out, and so are New York and Washington, which lacked student numbers but had three of the seven big outbreaks. The text describes our main version. We tried 16, and every one missed the records somewhere. How much schools mix matters a lot: when everyone in a county mixes, big outbreaks drop to between 3 and 15, but other sizes no longer fit. We had seen the 872 outbreaks before we made the plan. In the film, real outbreaks below 50 people are drawn by size group, because the table doesn&#x27;t list each one. The school picture and the second film are shared under the same license as the records, CC BY-SA 4.0.</p>
+<p>The timing turned out not to matter once people differ: outbreak sizes say little about time. For the unvaccinated communities we tried nine combinations of size and spread and kept the one that suited the earlier Canadian table best: 200 people, two infections each. The fit then put 8% of outbreaks there. Even that can&#x27;t explain everything: one later Canadian outbreak reached 678 people.</p>
+<p>In the 37 superspreading events, none of the three measles ones was put down to a missed illness. The chance of an outbreak of 155 is about 1 in 60,000 with our best-fitting numbers, and about 1 in 600 averaged over the numbers that fit reasonably well.</p>
+<p>In the toy town, every infection and recovery is simulated singly. The expected counts for measles come from an exact formula, which we checked against 20,000 simulated outbreaks per version. The school numbers come from simulation: 200,000 outbreaks each for the counts of about 40 and about 7, and at least 20,000 for the rest. When we gave every school its state&#x27;s average, we set how easily measles spreads again in the same way. The simulator, ezgillespz, is free for non-commercial research and teaching at not-for-profit educational institutions: <a href="https://github.com/rpdanko/ezgillespz">https://github.com/rpdanko/ezgillespz</a>. Models, videos and text were made with the help of Claude, an AI model by Anthropic.</p>
+<h2 id="references">References</h2>
+<ul class="refs"><li>S. Blumberg and J. O. Lloyd-Smith. Comparing methods for estimating R0 from the size distribution of subcritical transmission chains. Epidemics 5, 131-145 (2013).</li><li>J. O. Lloyd-Smith, S. J. Schreiber, P. E. Kopp and W. M. Getz. Superspreading and the effect of individual variation on disease emergence. Nature 438, 355-359 (2005).</li><li>A. J. K. Conlan and colleagues. Resolving the impact of waiting time distributions on the persistence of measles. Journal of the Royal Society Interface 7, 623-640 (2010).</li><li>A. King and colleagues. Measles elimination in Canada. Journal of Infectious Diseases 189, S236-S242 (2004).</li><li>G. De Serres and colleagues. Measles in Canada between 2002 and 2013. Open Forum Infectious Diseases 2, ofv048 (2015).</li><li>A. D. Mathis and colleagues. Maintenance of measles elimination status in the United States for 20 years despite increasing challenges. Clinical Infectious Diseases 75, 416-424 (2022).</li><li>The Wall Street Journal. School vaccination rates, <a href="https://github.com/WSJ/measles-data">https://github.com/WSJ/measles-data</a> (CC BY-SA 4.0).</li><li>Matkin and colleagues. Canada Communicable Disease Report 40(12), 236 (2014).</li></ul>
+</main>
+<script src="town.js"></script>
+<script>(function(){var calm=matchMedia("(prefers-reduced-motion: reduce)"),t=document.getElementById("town"),c=document.querySelectorAll(".copy");
+if(t)try{OutbreakTown.mount(t,{auto:true});t.querySelectorAll("h3").forEach(function(h){h.setAttribute("aria-level","2")})}catch(e){var o=document.getElementById("opening");o.innerHTML=o.querySelector("noscript").textContent;if(window.console)console.error(e)}
+c.forEach(function(b){var p=b.nextElementSibling;b.hidden=false;b.setAttribute("aria-live","polite");b.onclick=function(){
+function say(s){b.textContent=s;setTimeout(function(){b.textContent="Copy"},2000)}
+function old(){var r=document.createRange(),s=getSelection();r.selectNodeContents(p);s.removeAllRanges();s.addRange(r);say(document.execCommand("copy")?"Copied":"Selected")}
+if(navigator.clipboard)navigator.clipboard.writeText(p.textContent).then(function(){say("Copied")},old);else old()}});
+var small=matchMedia("(max-width: 40rem)");
+document.querySelectorAll("video[data-tall]").forEach(function(x){var w=[x.querySelector("source").getAttribute("src"),x.getAttribute("poster"),x.getAttribute("width"),x.getAttribute("height")],n=x.dataset.tallsize.split(" "),t=[x.dataset.tall,x.dataset.tallposter,n[0],n[1]],now=w;
+function pick(){var v=small.matches?t:w;if(v===now)return;now=v;x.src=v[0];x.poster=v[1];x.width=v[2];x.height=v[3]}pick();if(small.addEventListener)small.addEventListener("change",pick)});
+if(!("IntersectionObserver" in window))return;
+var io=new IntersectionObserver(function(es){es.forEach(function(e){var x=e.target;if(e.isIntersecting){if(!calm.matches&&!x.dataset.held){var p=x.play();if(p)p.catch(function(){})}}
+else if(!x.paused){x.dataset.auto="1";x.pause()}})},{threshold:.5});
+document.querySelectorAll("main video").forEach(function(x){x.muted=true;io.observe(x);x.addEventListener("pause",function(){if(x.dataset.auto)delete x.dataset.auto;else x.dataset.held="1"});x.addEventListener("play",function(){delete x.dataset.held})})}());</script>
+</body>
+</html>
