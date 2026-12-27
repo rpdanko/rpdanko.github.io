@@ -68,7 +68,7 @@
   }
 
   /* ------------------------------------------------------------------------------------------------------------ the page */
-  var SECONDS = 9, HOLD = 2600, LOOK = 1100, AGAIN = 2, BATCH = 100, BATCH_MS = 2600, USUAL = 41;                       /* USUAL: 30,000 cells take about this many division times; sets the pace on screen */
+  var SECONDS = 9, HOLD = 1300, LOOK = 600, AGAIN = 2, BATCH = 100, BATCH_MS = 2600, USUAL = 41;                       /* USUAL: 30,000 cells take about this many division times; sets the pace on screen */
   var HTML =
     '<div class="co-grid"><canvas class="co-plate" role="img"></canvas><div class="co-side">' +
     '<p class="co-status"></p><p class="co-sub"></p>' +
