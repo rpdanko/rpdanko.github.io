@@ -19,6 +19,7 @@
     <canvas id="hist" aria-hidden="true"></canvas>
     <canvas id="waves" aria-hidden="true"></canvas>
     <canvas id="towns" aria-hidden="true"></canvas>
+    <canvas id="luck" aria-hidden="true"></canvas>
     <div class="scrim" aria-hidden="true"></div>
     <div class="axis" aria-hidden="true">
       <span class="tick hi" style="top:25.7%">x ≈ 565 · high state</span>
@@ -56,6 +57,7 @@
     <button type="button" aria-pressed="true">Schlögl model<i></i></button>
     <button type="button" aria-pressed="false">Rock, paper, scissors<i></i></button>
     <button type="button" aria-pressed="false">Measles outbreaks<i></i></button>
+    <button type="button" aria-pressed="false">The color of luck<i></i></button>
   </div>
   <div class="readout">
     <p class="live"><span class="dot" aria-hidden="true"></span>Live in your browser: the Schlögl model, Gillespie's direct method. Each line is one trajectory.</p>
@@ -94,6 +96,18 @@
     </dl>
     <div class="controls">
       <button type="button" id="o-new">New seed</button>
+      <button type="button" class="b-pause" aria-pressed="false">Pause</button>
+    </div>
+  </div>
+  <div class="readout off">
+    <p class="live"><span class="dot" aria-hidden="true"></span>Live in your browser: seven colors of bacteria growing out from one drop. Chance at the growing edge carves the colony into wedges of a single color. <a class="more" href="blog/color-of-luck/">Read the post&nbsp;&rarr;</a></p>
+    <dl>
+      <div><dt>divisions</dt><dd id="l-div">0</dd></div>
+      <div><dt>colors left</dt><dd id="l-left">–</dd></div>
+      <div><dt>seed</dt><dd id="l-seed">–</dd></div>
+    </dl>
+    <div class="controls">
+      <button type="button" id="l-new" title="A new drop of 49 cells, and colonies grown from it again">New drop</button>
       <button type="button" class="b-pause" aria-pressed="false">Pause</button>
     </div>
   </div>

@@ -181,7 +181,7 @@
   resize();
   let rz = 0;
   addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(resize, 120); });
-  const wake = () => { schedule(); waves.wake(); towns.wake(); };
+  const wake = () => { schedule(); waves.wake(); towns.wake(); luck.wake(); };
   document.addEventListener('visibilitychange', wake);
   new IntersectionObserver(e => { visible = e[0].isIntersecting; wake(); }).observe(hero);
 
@@ -292,6 +292,80 @@
     return { wake, load, secs: () => 25, start: () => load().then(() => { fresh(); on = true; wake(); }), stop: () => { on = false; } };
   })();
 
+  /* ------------------------------------------------------------------
+     Hero, fourth model: the colony of the color-of-luck post, a few plates of it at once.
+       a cell with an empty site beside it divides into that site, rate 1, daughter the same color
+     Every plate starts from the same drop of 49 cells, seven of each color, and differs only in
+     which of the equally likely chances came next. A color with no empty site left beside any of
+     its cells can never divide again. The post's own simulator (colony.js) does the work, one
+     division at a time; fetched when first needed.
+     ------------------------------------------------------------------ */
+  const luck = (() => {
+    const c = document.getElementById('luck'), g = c.getContext('2d');
+    const GROW = 9, HOLD = 1.2, USUAL = 41;     // seconds a colony takes on screen; seconds the finished colony is held; division times it needs
+    const INK = [[255, 107, 94], [45, 200, 178], [255, 200, 87], [167, 139, 250], [96, 180, 255], [240, 240, 245], [226, 72, 160]];   // the seven colors of the post
+    const out = ['l-div', 'l-left', 'l-seed'].map(i => document.getElementById(i));
+    let on = false, loading = null, sims = [], img = null, S = 257, NONE = 255;
+    let nx = 1, ny = 1, base = 0, clock = 0, held = 0, round = 0, seed = 0, pid = 0, prev = 0, told = 0;
+    const load = () => loading = loading || new Promise((ok, no) => {
+      const s = document.createElement('script');
+      s.src = 'blog/color-of-luck/colony.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s);
+    }).then(() => { S = window.LuckColony.SIDE; NONE = window.LuckColony.NONE; }).catch(e => { loading = null; throw e; });
+    function draw() {
+      const w = img.width, px = img.data;
+      sims.forEach((s, k) => {
+        const x0 = (k % nx) * S, y0 = Math.floor(k / nx) * S, col = s.color, free = s.free;
+        for (let y = 0; y < S; y++) {
+          let o = 4 * ((y0 + y) * w + x0), q = y * S;
+          for (let i = 0; i < S; i++, o += 4, q++) {
+            const v = col[q];
+            if (v === NONE) { px[o + 3] = 0; continue; }
+            const p = INK[v], a = free[q] ? 0.45 : 0;          // paler where empty ground is still beside it: the growing edge
+            px[o] = p[0] + (255 - p[0]) * a; px[o + 1] = p[1] + (255 - p[1]) * a; px[o + 2] = p[2] + (255 - p[2]) * a; px[o + 3] = 255;
+          }
+        }
+      });
+      g.putImageData(img, 0, 0);
+    }
+    function tell() {                                      // one figure per plate: colors that still have an empty site beside them
+      let cells = 0;
+      for (const s of sims) cells += s.cells;
+      out[0].textContent = fmt.format(cells - base);
+      out[1].textContent = sims.map(s => s.left()).join(' ');
+    }
+    function fresh(drop) {
+      const r = c.getBoundingClientRect();
+      if (drop) { seed = (Math.random() * 4294967296) >>> 0; round = 0; }
+      const asp = r.width / Math.max(1, r.height);                         // plates enough to fill the band, whatever its shape
+      nx = Math.min(4, Math.max(1, Math.round(asp)));
+      ny = Math.min(Math.ceil(6 / nx), Math.max(1, Math.round(nx / asp)));
+      c.width = nx * S; c.height = ny * S;
+      img = g.createImageData(c.width, c.height);
+      sims = Array.from({ length: nx * ny }, (_, k) => new window.LuckColony.Sim(seed, round * nx * ny + k + 1));
+      base = sims.reduce((n, s) => n + s.cells, 0);
+      round++; clock = 0; held = 0;
+      out[2].textContent = '0x' + seed.toString(16).padStart(8, '0');
+      if (reduce) sims.forEach(s => s.finish());
+      draw(); tell();
+    }
+    function loop(now) {
+      pid = 0;
+      const dt = Math.min(0.05, (now - prev) / 1000); prev = now;
+      if (sims.some(s => !s.done())) {
+        clock += dt * USUAL / GROW; sims.forEach(s => s.until(clock)); draw();
+        if (now - told > 110) { told = now; tell(); }
+      } else { if (!held) { draw(); tell(); } held += dt; if (held > HOLD) fresh(false); }
+      wake();
+    }
+    function wake() {
+      if (!on || reduce || userPaused || !visible || document.hidden || pid) return;
+      prev = performance.now();
+      pid = requestAnimationFrame(t => { prev = Math.min(prev, t - 16); loop(t); });
+    }
+    document.getElementById('l-new').addEventListener('click', () => { if (on) fresh(true); });
+    return { wake, load, secs: () => 25, start: () => load().then(() => { fresh(true); on = true; wake(); }), stop: () => { on = false; } };
+  })();
+
   /* The models take turns. To add one: a tab and a .readout in index.html, and an entry here with
      start() (a promise is fine), stop(), secs() on screen, a class for the header, and load() to fetch early. */
   const schlogl = {
@@ -299,7 +373,7 @@
     start: () => { active = true; reseed((Math.random() * 4294967296) >>> 0); disp.fill(0); if (reduce) staticRender(); schedule(); },
     stop: () => { active = false; }
   };
-  const SCENES = [{ m: schlogl, cls: 'show-schlogl' }, { m: waves, cls: 'show-waves' }, { m: towns, cls: 'show-towns' }];
+  const SCENES = [{ m: schlogl, cls: 'show-schlogl' }, { m: waves, cls: 'show-waves' }, { m: towns, cls: 'show-towns' }, { m: luck, cls: 'show-luck' }];
   const tabs = [...document.querySelectorAll('#tabs button')], outs = [...document.querySelectorAll('.deck .readout')];
   let cur = 0, spent = 0, busy = false;
   function show(k) {
