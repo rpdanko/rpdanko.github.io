@@ -1,0 +1,30 @@
+/* The live colony. Every class begins with co-, and nothing outside .co-root is touched. */
+.co-root{box-sizing:border-box;width:100%;padding:clamp(18px,3vw,32px) clamp(16px,3vw,36px);background:#080c14;color:#f2f4f8;border-radius:14px;
+ font:400 16px/1.45 var(--sans,"Segoe UI",system-ui,sans-serif);text-align:left;-webkit-text-size-adjust:100%}
+.co-root *{box-sizing:border-box}
+.co-root p,.co-root .co-title{margin:0;padding:0}
+.co-root canvas{display:block;width:100%;border-radius:0;background:none}
+.co-root .co-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px clamp(20px,3.5vw,44px);align-items:center}
+.co-root .co-plate{aspect-ratio:1}.co-root .co-dim{opacity:.35}
+.co-root .co-status{font-size:clamp(24px,2.3vw,28px);line-height:1.14;font-weight:700;letter-spacing:-.01em;color:#f2f4f8;min-height:1.14em}
+.co-root .co-sub{margin-top:6px;color:#a9b0bf;min-height:4.35em}
+.co-root .co-table{margin-top:8px;font-variant-numeric:tabular-nums}
+.co-root .co-row{display:grid;grid-template-columns:1.1fr 1.1fr .9fr;gap:10px;padding:5px 0;border-top:1px solid #1d2433;color:#f2f4f8}
+.co-root .co-row span:nth-child(n+2){text-align:right}
+.co-root .co-row i{display:inline-block;width:13px;height:13px;border-radius:50%;margin-right:9px;vertical-align:-1px}
+.co-root .co-top{border:0;font-size:14px;line-height:1.25;color:#a9b0bf;align-items:end}
+.co-root .co-out span:nth-child(-n+2){color:#8d96aa}.co-root .co-out i{opacity:.45}
+.co-root .co-btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.co-root .co-btn{appearance:none;margin:0;min-height:50px;padding:0 20px;border:1.5px solid #59627a;border-radius:999px;background:none;color:#f2f4f8;
+ font:600 16px/1 var(--sans,"Segoe UI",system-ui,sans-serif);cursor:pointer;touch-action:manipulation}
+.co-root .co-new{flex:1 1 100%;font-size:19px;background:#ffc857;border-color:#ffc857;color:#14100a}
+.co-root .co-many,.co-root .co-pause{flex:1 1 0;padding:0 10px;white-space:nowrap}
+.co-root .co-btn:hover{border-color:#f2f4f8}.co-root .co-new:hover{background:#ffd57d}
+.co-root .co-btn:focus-visible{outline:3px solid #f2f4f8;outline-offset:3px}
+.co-root .co-btn[aria-disabled=true]{color:#7b8498;border-color:#343c4e;cursor:default}
+.co-root .co-title{margin:28px 0 6px;font:600 18px/1.3 var(--sans,"Segoe UI",system-ui,sans-serif);letter-spacing:0;color:#f2f4f8}
+.co-root .co-chart{height:150px;scroll-margin:14px}
+.co-root .co-small{margin-top:12px;font-size:14px;color:#a9b0bf}.co-root .co-seed{white-space:nowrap;font-variant-numeric:tabular-nums}
+.co-root .co-live{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (max-width:700px){.co-root .co-grid{grid-template-columns:minmax(0,1fr);gap:12px}.co-root .co-status,.co-root .co-sub{min-height:0}.co-root .co-sub{min-height:2.9em}
+ .co-root .co-status{min-height:1.14em}.co-root .co-row{padding:3px 0}}

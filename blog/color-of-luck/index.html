@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The color of luck</title>
+<meta name="description" content="Mix seven colors of bacteria, put a drop on a plate of food, and wait. The colors are equal in every way.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="The color of luck">
+<meta property="og:description" content="Mix seven colors of bacteria, put a drop on a plate of food, and wait. The colors are equal in every way.">
+<meta property="og:image" content="https://rpdanko.github.io/blog/color-of-luck/hero.jpg">
+<meta property="og:image:width" content="1920">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="A round simulated colony seen from above, cut into broad wedges of coral, yellow, teal, pink, blue and violet around a speckled middle. Beside it a band chart, Who holds the edge, runs across 539 division times with coral the widest band; seven color swatches count the colors still at the edge, the white one struck out, leaving 6, under the line: one recorded run, 2,809,751 cells.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The color of luck">
+<meta name="twitter:description" content="Mix seven colors of bacteria, put a drop on a plate of food, and wait. The colors are equal in every way.">
+<meta name="twitter:image" content="https://rpdanko.github.io/blog/color-of-luck/hero.jpg">
+<meta property="og:url" content="https://rpdanko.github.io/blog/color-of-luck/">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&amp;family=IBM+Plex+Mono:wght@400;500&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&amp;family=IBM+Plex+Mono:wght@400;500&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet"></noscript>
+<script>document.documentElement.className="js"</script>
+<style>
+/* the look of this post, taken from day 2 (ep03_outbreak/post_1226/page/page.css), only what this page uses.
+   The live colony brings its own colony.css. The opening differs from day 2's: the stage is a film, and the live
+   colony comes further down the opening, so the opening is a run of text groups (.say1) and stages (.stagebox). */
+:root{color-scheme:light dark;--bg:#f5f2ea;--ink:#16181c;--dim:#5d5b54;--line:#d9d4c6;--card:#ebe6da;--rule:#c26a00;--hot:#8f4e00;
+--display:"Bricolage Grotesque","Arial Narrow",system-ui,sans-serif;--sans:"IBM Plex Sans",system-ui,"Segoe UI",Roboto,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Consolas,Menlo,monospace}
+@media (prefers-color-scheme:dark){:root{--bg:#0b0c0e;--ink:#ece8df;--dim:#98958d;--line:#262a31;--card:#131519;--rule:#ffb347;--hot:#ffb347}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1.125rem/1.65 var(--sans);text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased;font-variant-numeric:lining-nums}
+main{display:grid;grid-template-columns:minmax(1.25rem,1fr) minmax(0,40rem) minmax(1.25rem,1fr);padding:3.2rem 0 5rem}
+main>*{grid-column:2;min-width:0}
+h1,h2,h3{font-family:var(--display);text-wrap:balance}
+h2{font-weight:800;font-size:clamp(1.8rem,4vw,2.5rem);line-height:1.05;letter-spacing:-.03em;margin:4rem 0 1.1rem}
+main>h2:first-child{margin-top:0}
+h3{font-weight:600;font-size:1.25rem;line-height:1.3;letter-spacing:-.015em;margin:2rem 0 .5rem}
+p{margin:0 0 1.15rem;text-wrap:pretty}
+main ul,main ol{margin:0 0 1.3rem;padding-left:1.3rem}main li{margin:.45rem 0}
+main a{color:var(--ink);text-decoration-color:color-mix(in srgb,var(--rule) 75%,transparent);text-underline-offset:3px;overflow-wrap:anywhere}
+main a:hover{color:var(--hot)}
+a:focus-visible,.copy:focus-visible,pre:focus-visible,video:focus-visible{outline:2px solid var(--rule);outline-offset:3px;border-radius:4px}
+::selection{background:#ffb347;color:#0b0c0e}
+figure{margin:0}
+main figure{grid-column:1/-1;justify-self:center;width:min(100% - 2.5rem,58rem);margin:1.6rem 0 2.2rem}
+main figure img,main figure video,main figure picture{display:block;width:100%;height:auto;border-radius:12px;background:#0b0c0e}
+figcaption{max-width:40rem;margin:.75rem auto 0;font-size:.95rem;line-height:1.5;color:var(--dim)}
+.code{position:relative;margin:0 0 1.15rem}
+pre{margin:0;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:3.3rem 1.1rem 1rem;overflow-x:auto;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
+code{font:.86em/1.5 var(--mono)}pre code{font-size:.85rem}
+p code,li code{background:var(--card);border-radius:4px;padding:.1em .3em}
+.copy{position:absolute;top:.6rem;right:.6rem;min-height:2.2rem;padding:0 1rem;border:0;border-radius:999px;background:var(--ink);color:var(--bg);font:500 .8rem/1 var(--mono);cursor:pointer}
+.copy[hidden]{display:none}
+.refs{font-size:.9rem;line-height:1.5;color:var(--dim)}
+.todo{display:grid;place-items:center;min-height:15rem;padding:2rem;border:3px dashed #c26a00;border-radius:12px;background:#ffdf6b;color:#201a00;font:500 1rem/1.5 var(--mono);text-align:center}
+/* opening: always dark, as on the first post */
+#hero{color:#ece8df;background:#0b0c0e;color-scheme:dark;padding-bottom:clamp(28px,4vw,48px)}
+.top{display:flex;justify-content:space-between;align-items:center;padding:22px clamp(20px,4vw,48px);font:500 13px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.top a{color:#ece8df;text-decoration:none;padding:12px 0;margin:-12px 0}.top a:hover{color:#ffb347}.top div{display:flex;gap:clamp(14px,2.4vw,30px)}
+.top .mark{font:800 22px/1 var(--display);letter-spacing:-.02em;text-transform:none}.top .mark::after{content:".";color:#ffb347}
+.say1,.stagebox{width:min(100% - 2.5rem,64rem);margin:0 auto}
+.say1{padding:clamp(16px,2vw,24px) 0}
+#hero>.say1:first-of-type{padding:clamp(28px,3.4vw,48px) 0 clamp(20px,2.4vw,30px)}
+.say1 .by{margin:0 0 18px;font:400 13px/1.5 var(--mono);letter-spacing:.04em;color:#3fd0c0}
+.say1 h1{margin:0;font-weight:800;font-size:clamp(40px,5vw,66px);line-height:.95;letter-spacing:-.04em}
+.ask{margin:18px 0 0;max-width:40rem;font-size:clamp(1.15rem,2vw,1.4rem);line-height:1.45}
+.say1 .ask:first-child{margin-top:0}
+.stagebox img,.stagebox video{display:block;width:100%;height:auto;border-radius:12px;background:#0b0c0e}
+.stagebox figcaption{max-width:40rem;margin:.75rem 0 0;color:#a3a098}
+.stagebox .todo{margin-bottom:12px;min-height:0;padding:.8rem}
+.stagebox .onpaper{display:none}
+@media (max-width:40rem){main{padding-top:2.4rem}main figure{width:calc(100% - 1rem)}main figcaption{padding:0 .75rem}h2{margin-top:3.2rem}}
+main figure .onpaper{display:none}
+/* room kept for the live colony, so that the text below does not jump when it starts. Without JavaScript the box
+   collapses (no .js on <html>) and the note inside <noscript> stands in its place. */
+   The numbers are measured: page/measure.mjs reports the colony's own height at each width. It lays itself out in
+   one column below 700 px, so it is much taller there. */
+.js #colony{min-height:900px;border-radius:14px;background:#080c14}
+@media (max-width:700px){.js #colony{min-height:1440px}}
+@media (max-width:640px){.js #colony{min-height:1390px}}
+@media (max-width:560px){.js #colony{min-height:1330px}}
+@media (max-width:440px){.js #colony{min-height:1310px}}
+.nojs{margin:0;padding:1rem 1.1rem;border:1px solid #262a31;border-radius:12px;background:#080c14;color:#a3a098;font-size:.95rem}
+@media print{.copy,main figure video,.stagebox video,.js .co-root .co-btns{display:none}main figure .onpaper,.stagebox .onpaper{display:block}#hero{-webkit-print-color-adjust:exact;print-color-adjust:exact}pre{padding-top:1rem}main figure,li{break-inside:avoid}h2{break-after:avoid}}
+</style>
+<link rel="stylesheet" href="colony.css">
+</head>
+<body>
+<header id="hero">
+<nav class="top" aria-label="Site"><a class="mark" href="https://rpdanko.github.io/" aria-label="Robin P. Danko, home">rpd</a><div><a href="https://rpdanko.github.io/">Home</a><a href="https://rpdanko.github.io/blog/">Blog</a></div></nav>
+<div class="say1"><p class="by">Robin P. Danko · <time datetime="2026-12-27">December 27, 2026</time></p><h1>The color of luck</h1></div>
+<figure class="stagebox"><video width="1920" height="1080" data-tall="hero_tall.mp4" data-tallposter="hero_tall.jpg" data-tallsize="1080 2240" muted loop playsinline controls preload="none" poster="hero.jpg" aria-label="Silent film of one recorded colony. A grey speckle of mixed colors spreads into a round plate of broad single-color wedges, coral, yellow, teal, pink, blue and violet, with the speckled start still showing at the middle. Beside it a band chart, Who holds the edge, fills in across 539 division times: the seven bands start almost equal and settle with coral the widest and pink the thinnest. Seven swatches count the colors still at the edge, and near the end the white one is struck out, leaving 6 of 7. The last frame reads 2,809,751 cells."><source src="hero.mp4" type="video/mp4"><img src="hero.jpg" width="1920" height="1080" alt="Silent film of one recorded colony. A grey speckle of mixed colors spreads into a round plate of broad single-color wedges, coral, yellow, teal, pink, blue and violet, with the speckled start still showing at the middle. Beside it a band chart, Who holds the edge, fills in across 539 division times: the seven bands start almost equal and settle with coral the widest and pink the thinnest. Seven swatches count the colors still at the edge, and near the end the white one is struck out, leaving 6 of 7. The last frame reads 2,809,751 cells."></video><img class="onpaper" src="hero.jpg" width="1920" height="1080" alt="Silent film of one recorded colony. A grey speckle of mixed colors spreads into a round plate of broad single-color wedges, coral, yellow, teal, pink, blue and violet, with the speckled start still showing at the middle. Beside it a band chart, Who holds the edge, fills in across 539 division times: the seven bands start almost equal and settle with coral the widest and pink the thinnest. Seven swatches count the colors still at the edge, and near the end the white one is struck out, leaving 6 of 7. The last frame reads 2,809,751 cells."><figcaption>One drop of seven equal colors, grown once. The speckle in the middle is the drop we started from. The slices are what the edge made of it.</figcaption></figure>
+<div class="say1"><p class="ask">Mix seven colors of bacteria, put a drop on a plate of food, and wait. The colors are equal in every way. Which one wins?</p></div>
+<figure class="stagebox" id="opening"><div id="colony"></div><noscript><p class="nojs">The live colony needs JavaScript. It grows a drop of 49 cells, seven colors, by a simpler rule than the model below: a cell divides into an empty spot beside it, and cells never move. It stops at 30,000 cells and counts the colors still touching empty ground.</p></noscript></figure>
+<div class="say1"><p class="ask"><em>That colony is growing live in your browser, by a simpler rule than the model this post is about: cells divide into the space beside them and never move. Guess how many colors will be left at the edge, then grow another.</em></p></div>
+</header>
+<main>
+<p>In 2007, Oskar Hallatschek and colleagues tried it with two colors of E. coli, a gut bacterium. The middle of the colony stayed a fine mixture. Further out, it had sorted itself into broad slices, each a single color.</p>
+<p>You might think the winners were more competitive than the others. The researchers checked, and could find no difference. They put it down to chance, among the few cells at the growing edge.</p>
+<p>Can chance really draw something that bold?</p>
+<h2 id="a-drop-you-can-rerun">A drop you can rerun</h2>
+<p>A real drop grows only once. A simulated one can grow as often as we like.</p>
+<p>Our plate is a grid of small patches, each with enough food for 16 births. A cell that finds food can divide, and both daughters keep its color. Now and then a cell hops to a neighboring patch. Every color follows the same rules.</p>
+<p>We grew the same drop 96 times. Only the luck was different.</p>
+<p>In 88 of the 96 colonies, at least one color had vanished from the edge. And every one of the seven colors came out on top somewhere.</p>
+<figure><picture><source media="(max-width: 40rem)" srcset="worlds_tall.png" width="750" height="1640"><img src="worlds_wide.png" width="1920" height="1080" alt="Eight round colonies grown from the same drop, in two rows of four, each headed with the colors left at its edge: 4, 5, 7 and 6 along the top, 5, 5, 4 and 6 along the bottom. Every one is cut into broad wedges of coral, yellow, teal, blue, pink, white and violet that meet at a speckled middle, but the wedges fall in a different place and a different width in each, and a different color is the largest." loading="lazy"></picture><figcaption>The same drop, grown eight times. These are the first eight runs; we didn&#x27;t pick them.</figcaption></figure>
+<figure><video width="1920" height="1080" data-tall="reruns_tall.mp4" data-tallposter="reruns_tall.jpg" data-tallsize="1080 2320" muted loop playsinline controls preload="none" poster="reruns.jpg" aria-label="Silent film. Eight identical speckled drops sit in two rows of four, under a line saying that all eight start from this one drop of cells. They then grow side by side on one clock, the view widening as they spread, and each turns into its own arrangement of colored wedges. A count under each panel falls from 7 as colors are sealed in, ending at 4, 5, 7 and 6 along the top and 5, 5, 4 and 6 along the bottom. The closing card says the same drop and the same rules gave a different winner each time."><source src="reruns.mp4" type="video/mp4"><img src="reruns.jpg" width="1920" height="1080" alt="Silent film. Eight identical speckled drops sit in two rows of four, under a line saying that all eight start from this one drop of cells. They then grow side by side on one clock, the view widening as they spread, and each turns into its own arrangement of colored wedges. A count under each panel falls from 7 as colors are sealed in, ending at 4, 5, 7 and 6 along the top and 5, 5, 4 and 6 along the bottom. The closing card says the same drop and the same rules gave a different winner each time."></video><img class="onpaper" src="reruns.jpg" width="1920" height="1080" alt="Silent film. Eight identical speckled drops sit in two rows of four, under a line saying that all eight start from this one drop of cells. They then grow side by side on one clock, the view widening as they spread, and each turns into its own arrangement of colored wedges. A count under each panel falls from 7 as colors are sealed in, ending at 4, 5, 7 and 6 along the top and 5, 5, 4 and 6 along the bottom. The closing card says the same drop and the same rules gave a different winner each time."><figcaption>The same eight, growing side by side on one clock. The count under each is how many colors still hold any of the edge.</figcaption></figure>
+<h2 id="why-the-edge-matters">Why the edge matters</h2>
+<p>Behind the edge the food is gone, so only the cells at the rim get to grow. A color that falls a little behind there gets sealed in by its neighbors. It has nowhere left to go.</p>
+<p>So what happens if you stir? We gave the same cells the same amount of food in a simulated flask, where everyone can reach it. In 9,600 runs no color was ever lost, and no color&#x27;s share moved by more than 4 percentage points.</p>
+<p>On the plate, every later cell descends from the few at the rim, and chance does not average out among so few.</p>
+<h2 id="now-the-real-plates">Now the real plates</h2>
+<p>Luck leaves a trace you can measure. Follow the border between two colors outward and see how far it strays to the side. In 2011, Kirill Korolev and colleagues followed 390 borders in E. coli colonies. By their numbers, a border strays about half a millimeter while the colony grows by five.</p>
+<p>Our borders strayed about twice too far. But we had cheated: a patch that size has room for twenty thousand cells, and we&#x27;d put in 16. With 512, luck averaged out and the borders ran much too straight.</p>
+<p>What was missing? Our cells wandered around on their own. In a crowded colony, we&#x27;d expect cells to be pushed. So we changed one rule: a newborn gets shoved aside by the crowd, and then it stays put.</p>
+<p>Now the borders stray about as far as the real ones - but only once a patch holds as many cells as its size says it should. A patch this wide is a layer of about 2,700 cells. Put 2,700 in it and the borders stray 39 micrometers, give or take 4, against the measured 32. Put in 2,000 and they stray 27, give or take 5. With 512 they stray half as far again as the real ones.</p>
+<figure><picture><source media="(max-width: 40rem)" srcset="borders_tall.png" width="750" height="1040"><img src="borders_wide.png" width="1920" height="1035" alt="A chart of how much borders stray, in micrometers, from 0 to 80, with a gold band at the value measured in E. coli, 32. Seven versions of the model, each a dot with an error bar: cells hop with 16 cells to a patch, 69, far to the right of the band; cells hop with 512, 19, far to the left; newborns shoved with 512, 46; shoved half as far, 47; shoved twice as far, 33; shoved with 2,000 cells to a patch, 27; and in teal, shoved with 2,700 cells to a patch, 39, just to the right of the band." loading="lazy"></picture><figcaption>Gold: measured in E. coli. Green: the version with as many cells in a patch as the patch holds. Gray: the others. Bars show the sampling error.</figcaption></figure>
+<figure><video width="1920" height="1080" muted loop playsinline controls preload="none" poster="borders.jpg" aria-label="Silent film with two fans of lines side by side, drawn at the same scale. Left, in grey, the 16 recorded borders of the version where cells hop on their own, 512 cells to a patch. Right, in teal, 192 recorded borders of the version where newborns get shoved, 2,700 cells to a patch. Each line is one border straightened, so only its sideways wandering is left. As the colony grows from 3 to 8 millimeters the fans climb and widen, the grey one to a spread of 0.76 millimeters and the teal one to 1.04. An axis below follows the straying length read from those borders against the 32 micrometers measured in E. coli, and ends at 19 for the hopping version and 39 for the shoved one."><source src="borders.mp4" type="video/mp4"><img src="borders.jpg" width="1920" height="1080" alt="Silent film with two fans of lines side by side, drawn at the same scale. Left, in grey, the 16 recorded borders of the version where cells hop on their own, 512 cells to a patch. Right, in teal, 192 recorded borders of the version where newborns get shoved, 2,700 cells to a patch. Each line is one border straightened, so only its sideways wandering is left. As the colony grows from 3 to 8 millimeters the fans climb and widen, the grey one to a spread of 0.76 millimeters and the teal one to 1.04. An axis below follows the straying length read from those borders against the 32 micrometers measured in E. coli, and ends at 19 for the hopping version and 39 for the shoved one."></video><img class="onpaper" src="borders.jpg" width="1920" height="1080" alt="Silent film with two fans of lines side by side, drawn at the same scale. Left, in grey, the 16 recorded borders of the version where cells hop on their own, 512 cells to a patch. Right, in teal, 192 recorded borders of the version where newborns get shoved, 2,700 cells to a patch. Each line is one border straightened, so only its sideways wandering is left. As the colony grows from 3 to 8 millimeters the fans climb and widen, the grey one to a spread of 0.76 millimeters and the teal one to 1.04. An axis below follows the straying length read from those borders against the 32 micrometers measured in E. coli, and ends at 19 for the hopping version and 39 for the shoved one."><figcaption>Sixteen recorded borders of each version, followed outward as the colony grows from 3 to 8 millimeters. Left: cells hop on their own, 512 to a patch. Right: newborns are shoved, 2,700 to a patch. The readout is the straying length read from every recorded border as the colony grows.</figcaption></figure>
+<h2 id="where-we-got-it-wrong">Where we got it wrong</h2>
+<p>Here is what our model gets right for E. coli: a mixed middle, slices of one color, and borders that stray about as far as the real ones, in about the same way.</p>
+<p>Don&#x27;t be too impressed. Nobody has told us how far a newborn gets shoved, so we guessed. Shoving half as far makes the match worse. Shoving twice as far matches just as well, so our borders can&#x27;t tell us how hard the crowd pushes.</p>
+<p>And it fails for other microbes. Pseudomonas aeruginosa, another bacterium, has far straighter borders than any we could grow. Yeast keeps many more slices than E. coli does; the 2007 paper ties that to its much straighter borders, and nothing in our model says where that straightness would come from. Any ideas?</p>
+<h2 id="what-an-average-can-t-tell-you">What an average can&#x27;t tell you</h2>
+<p>Average our 96 edges, and every color holds between 11 and 16 percent, close to a tie.</p>
+<p>But no colony looked like that. In more than half of them, one color held over a third of the edge.</p>
+<p>If you saw only that one plate, you&#x27;d be tempted to ask what made the winner so good. Sometimes the answer is nothing.</p>
+<h2 id="try-it">Try it</h2>
+<p><a href="model.py" download><code>model.py</code></a> grows one drop 12 times and prints which color leads each edge. Change one line and guess first: does a smaller drop lose more colors, or fewer?</p>
+<div class="code"><button type="button" class="copy" hidden>Copy</button><pre tabindex="0" role="region" aria-label="Code"><code>RADIUS = 12          # size of the drop we start from: try 3, then 20</code></pre></div>
+<h2 id="how-we-did-it">How we did it</h2>
+<p>The live colony is a very simple growth model, known to physicists as the Eden model. It starts from 49 cells, seven of each color. A cell with an empty spot beside it can divide into that spot, and each such chance is equally likely to come next. It stops at 30,000 cells. It has no food, no hopping and no shoving, and it isn&#x27;t fitted to anything.</p>
+<p>The 96 colonies had 16 cells to a patch and were compared at a radius of about 89 patches. &quot;Left at the edge&quot; means at least one cell on a patch that still has food. The drop was colored at random, so the colors did not start exactly even: from 13.7 to 15.4 percent. The colonies in the picture are shown slightly later. In the flask, the largest change was 3.7 percentage points.</p>
+<p>Border straying is reported as a length, half of the sideways variance divided by the distance grown: 32 micrometers, give or take 2, for E. coli in 2011. That gives about 0.57 millimeters after five. Ours, each with its sampling error: 69 (8) with 16 cells to a patch, 19 (5) with 512, and 46 (6) once newborns are shoved. Shoving half or twice as far gives 47 (7) and 33 (5). Filling a patch as full as its size allows gives 39 (4) at 2,700 cells, from 192 borders, and 27 (5) at 2,000, from 32. The measured 32 lies between the two. Pseudomonas has 3.7 at 37 degrees, and 5.2 at 21.</p>
+<p>Size of a patch: set so that our edge moves 70 micrometers in one doubling, which is the 2007 paper&#x27;s own front speed of 0.013 micrometers per second over its 90-minute doubling time. That makes a patch 246 micrometers wide in the 16-cell version and 88 in the fullest one, where one layer of E. coli would be about 2,700 cells. Only that version has as many cells in a patch as the patch holds; every other number here has fewer.</p>
+<p>&quot;In about the same way&quot;: the sideways variance of the real borders grew as distance to the power 1.31, give or take 0.1. Ours gives 1.33, with an error of 0.06 (1.36, error 0.13, in the version with 2,000 cells to a patch). A plain random walk gives 1. We measured from one millimeter of growth onward, a choice we made after seeing some runs. Measured from a perfectly straight start, we get 19 micrometers, give or take 4, and a steeper power. The hopping version with 512 cells to a patch also agrees with the measured power, so the power can&#x27;t tell shoving from hopping.</p>
+<p>A 2017 study found a length of 100 micrometers for E. coli, reading it from color patterns instead of borders. The way of reading may explain much of the difference: a random walk of 32 micrometers, read our version of their way, gives 96.</p>
+<p>Every birth, hop and shove is simulated singly. The simulator, ezgillespz, is free for non-commercial research and teaching at not-for-profit educational institutions: <a href="https://github.com/rpdanko/ezgillespz">https://github.com/rpdanko/ezgillespz</a>. Models, videos and text were made with the help of Claude, an AI model by Anthropic.</p>
+<h2 id="references">References</h2>
+<ul class="refs"><li>O. Hallatschek, P. Hersen, S. Ramanathan and D. R. Nelson. Genetic drift at expanding frontiers promotes gene segregation. Proceedings of the National Academy of Sciences 104, 19926-19930 (2007).</li><li>K. S. Korolev, J. B. Xavier, D. R. Nelson and K. R. Foster. A quantitative test of population genetics using spatio-genetic patterns in bacterial colonies. American Naturalist 178, 538-552 (2011).</li><li>B. T. Weinstein, M. O. Lavrentovich, W. Möbius, A. W. Murray and D. R. Nelson. Genetic drift and selection in many-allele range expansions. PLoS Computational Biology 13, e1005866 (2017).</li><li>Q. Yu, M. Gralka, M.-C. Duvernoy, M. Sousa, A. Harpak and O. Hallatschek. Mutability of demographic noise in microbial range expansions. ISME Journal 15, 2643-2654 (2021). Used for the size of a cell.</li></ul>
+</main>
+<script src="colony.js"></script>
+<script>(function(){var calm=matchMedia("(prefers-reduced-motion: reduce)"),t=document.getElementById("colony"),c=document.querySelectorAll(".copy");
+if(t)try{LuckColony.mount(t,{auto:true});t.querySelectorAll("h3").forEach(function(h){h.setAttribute("aria-level","2")})}catch(e){var o=document.getElementById("opening");o.innerHTML=o.querySelector("noscript").textContent;o.removeAttribute("id");if(window.console)console.error(e)}
+c.forEach(function(b){var p=b.nextElementSibling;b.hidden=false;b.setAttribute("aria-live","polite");b.onclick=function(){
+function say(s){b.textContent=s;setTimeout(function(){b.textContent="Copy"},2000)}
+function old(){var r=document.createRange(),s=getSelection();r.selectNodeContents(p);s.removeAllRanges();s.addRange(r);say(document.execCommand("copy")?"Copied":"Selected")}
+if(navigator.clipboard)navigator.clipboard.writeText(p.textContent).then(function(){say("Copied")},old);else old()}});
+var small=matchMedia("(max-width: 40rem)");
+document.querySelectorAll("video[data-tall]").forEach(function(x){var w=[x.querySelector("source").getAttribute("src"),x.getAttribute("poster"),x.getAttribute("width"),x.getAttribute("height")],n=x.dataset.tallsize.split(" "),t=[x.dataset.tall,x.dataset.tallposter,n[0],n[1]],now=w;
+function pick(){var v=small.matches?t:w;if(v===now)return;now=v;x.src=v[0];x.poster=v[1];x.width=v[2];x.height=v[3]}pick();if(small.addEventListener)small.addEventListener("change",pick)});
+if(!("IntersectionObserver" in window))return;
+var io=new IntersectionObserver(function(es){es.forEach(function(e){var x=e.target;if(e.isIntersecting){if(!calm.matches&&!x.dataset.held){var p=x.play();if(p)p.catch(function(){})}}
+else if(!x.paused){x.dataset.auto="1";x.pause()}})},{threshold:.5});
+document.querySelectorAll("video").forEach(function(x){x.muted=true;io.observe(x);x.addEventListener("pause",function(){if(x.dataset.auto)delete x.dataset.auto;else x.dataset.held="1"});x.addEventListener("play",function(){delete x.dataset.held})})}());</script>
+</body>
+</html>
