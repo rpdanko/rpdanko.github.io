@@ -181,7 +181,7 @@
   resize();
   let rz = 0;
   addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(resize, 120); });
-  const wake = () => { schedule(); waves.wake(); towns.wake(); luck.wake(); };
+  const wake = () => { schedule(); waves.wake(); towns.wake(); luck.wake(); rotors.wake(); };
   document.addEventListener('visibilitychange', wake);
   new IntersectionObserver(e => { visible = e[0].isIntersecting; wake(); }).observe(hero);
 
@@ -366,6 +366,128 @@
     return { wake, load, secs: () => 25, start: () => load().then(() => { fresh(true); on = true; wake(); }), stop: () => { on = false; } };
   })();
 
+  /* ------------------------------------------------------------------
+     Hero, fifth model: the motor factory of the unlucky-twice post, with a machine that never fails.
+       flaws land at random on each casting; a bad rotor's width is the shortest stretch holding every bad bar
+     It casts until 1,041 rotors are bad, as many as in the real table, and drops each on the pile for its
+     width: gray had one flaw, teal two or more. The gold lines are the real counts of 1989. The big rotor is
+     the next one nine bars wide or more. The post's own simulator (rotors.js) does the work; fetched when first needed.
+     ------------------------------------------------------------------ */
+  const rotors = (() => {
+    const c = document.getElementById('rotors'), g = c.getContext('2d'), base = document.createElement('canvas'), b = base.getContext('2d');
+    const FILL = 15, HOLD = 7, SHOW = 3.4, TAU = Math.PI * 2;            // seconds to cast them all; to hold the full picture; for each big rotor
+    const FLAW = ['#ff6b5e', '#60b4ff', '#e248a0'], GOLD = '#ffc857', TEAL = '#2dc8b2', GRAY = '#9aa2b1', INK = '#0b0c0e';
+    const out = ['u-cast', 'u-bad', 'u-wide', 'u-seed'].map(i => document.getElementById(i));
+    let on = false, loading = null, F = null, all = [], air = [], n = [], landed = 0, wide = 0, castings = 0;
+    let w = 0, h = 0, d = 1, s = 1, cols = 1, cw = 1, x0 = 0, floor = 0, big = null, bigAt = 0, clock = 0, held = 0, pid = 0, prev = 0, told = 0;
+    const load = () => loading = loading || new Promise((ok, no) => {
+      const e = document.createElement('script');
+      e.src = 'blog/unlucky-twice/rotors.js'; e.onload = ok; e.onerror = no; document.head.appendChild(e);
+    }).catch(e => { loading = null; throw e; });
+    const pile = r => Math.min(9, r.width) - 1, ang = (r, i) => i / r.bars * TAU - TAU / 4;
+
+    function layout() {                                    // the piles fill the band, whatever its shape
+      const q = c.getBoundingClientRect();
+      d = Math.min(window.devicePixelRatio || 1, 2);
+      w = c.width = base.width = Math.max(1, Math.round(q.width * d)); h = c.height = base.height = Math.max(1, Math.round(q.height * d));
+      x0 = Math.min(24 * d, w * 0.03); cw = (w - 2 * x0) / 9; floor = h - 36 * d;
+      const room = cw * 0.88;
+      cols = Math.max(3, Math.round(room / Math.sqrt(0.6 * h * room / 330))); s = room / cols;
+      b.clearRect(0, 0, w, h);
+      b.font = `500 ${12 * d}px "IBM Plex Mono", monospace`; b.textAlign = 'center';
+      for (let k = 0; k < 9; k++) {
+        b.fillStyle = k === 8 ? TEAL : '#98958d';
+        b.fillText(k === 8 ? '9+' : k + 1, x0 + (k + 0.5) * cw, floor + 16 * d);
+      }
+      b.fillStyle = '#98958d'; b.textAlign = 'right'; b.font = `400 ${11 * d}px "IBM Plex Mono", monospace`;
+      b.fillText('width of the damage, in bars', w - x0, floor + 30 * d);
+      all.forEach(o => { if (o.down) small(b, o); });
+    }
+    const spot = o => [x0 + o.k * cw + cw * 0.06 + (o.i % cols + 0.5) * s, floor - (Math.floor(o.i / cols) + 0.5) * s];
+    function small(p, o, y) {
+      const [x, y1] = spot(o), r = o.r, R = s * 0.46;
+      if (y === undefined) y = y1;
+      p.fillStyle = r.flaws.length > 1 ? TEAL : GRAY;
+      p.beginPath(); p.arc(x, y, R, 0, TAU); p.fill();
+      p.lineWidth = R * 0.42;
+      r.flaws.forEach((f, j) => { p.strokeStyle = FLAW[j % 3]; p.beginPath(); p.arc(x, y, R * 0.75, ang(r, f.start - 0.5), ang(r, f.start + f.size - 0.5)); p.stroke(); });
+      p.fillStyle = INK; p.beginPath(); p.arc(x, y, R * 0.32, 0, TAU); p.fill();
+    }
+    function large() {                                     // measured bar by bar, from the first bad one to the last
+      if (!big || w < 860 * d) return;
+      const r = big, t = clock - bigAt, R = Math.min(w * 0.115, h * 0.2), x = w * 0.84, y = h * 0.37;
+      g.save(); g.globalAlpha = reduce ? 1 : Math.max(0, Math.min(1, t / 0.35, held ? 1 : (SHOW - t) / 0.35));
+      const f = g.createRadialGradient(x - R * 0.4, y - R * 0.5, R * 0.1, x, y, R);
+      f.addColorStop(0, '#5b647c'); f.addColorStop(1, '#2a3040');
+      g.fillStyle = f; g.beginPath(); g.arc(x, y, R, 0, TAU); g.arc(x, y, R * 0.34, 0, TAU, true); g.fill();
+      g.lineCap = 'round'; g.lineWidth = TAU * R * 0.8 / r.bars * 0.5;
+      const ink = new Array(r.bars).fill('#aab2c4');
+      r.flaws.forEach((q, j) => { for (let i = 0; i < q.size; i++) ink[(q.start + i) % r.bars] = FLAW[j % 3]; });
+      for (let i = 0; i < r.bars; i++) {
+        const a = ang(r, i); g.strokeStyle = ink[i];
+        g.beginPath(); g.moveTo(x + Math.cos(a) * R * 0.68, y + Math.sin(a) * R * 0.68); g.lineTo(x + Math.cos(a) * R * 0.89, y + Math.sin(a) * R * 0.89); g.stroke();
+      }
+      const m = reduce ? r.width : Math.max(0, Math.min(1, (t - 0.5) / 1.1)) * r.width;
+      g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#ece8df';
+      if (m > 0) {
+        g.strokeStyle = '#ece8df'; g.lineWidth = 2.5 * d;
+        g.beginPath(); g.arc(x, y, R * 1.1, ang(r, r.start - 0.5), ang(r, r.start - 0.5 + m)); g.stroke();
+        g.font = `800 ${R * 0.4}px "Bricolage Grotesque", sans-serif`; g.fillText(Math.max(1, Math.floor(m)), x, y + R * 0.02);
+      }
+      g.font = `500 ${13 * d}px "IBM Plex Mono", monospace`;
+      g.fillText(r.width + ' bars wide, from ' + (r.flaws.length === 1 ? 'one flaw' : (['', '', 'two', 'three', 'four'][r.flaws.length] || r.flaws.length) + ' flaws'), x, y + R * 1.1 + 24 * d);
+      g.restore();
+    }
+    function draw() {
+      g.clearRect(0, 0, w, h); g.drawImage(base, 0, 0);
+      air.forEach(o => small(g, o, o.y));
+      g.fillStyle = GOLD;
+      window.Rotors.SEEN.forEach((v, k) => g.fillRect(x0 + k * cw + cw * 0.02, floor - v / cols * s - d, cw * 0.96, 2 * d));
+      large();
+    }
+    function tell() { [castings, landed, wide].forEach((v, i) => { out[i].textContent = fmt.format(v); }); }
+    function land(o) { o.down = true; landed++; castings = o.at; if (o.k === 8) wide++; small(b, o); }
+    function cast() {
+      const r = F.nextBad(), o = { r, k: pile(r), at: F.castings, y: -s, v: 0 };
+      o.i = n[o.k]++; all.push(o);
+      if (o.k === 8 && (!big || clock - bigAt > SHOW)) { big = r; bigAt = clock; }
+      return o;
+    }
+    function fresh() {
+      const seed = (Math.random() * 4294967296) >>> 0;
+      F = new window.Rotors.Factory(seed); all = []; air = []; n = new Array(9).fill(0);
+      landed = wide = castings = clock = held = 0; big = null;
+      out[3].textContent = '0x' + seed.toString(16).padStart(8, '0');
+      layout();
+      if (reduce) while (all.length < window.Rotors.BAD) land(cast());
+      draw(); tell();
+    }
+    function loop(now) {
+      pid = 0;
+      const dt = Math.min(0.05, (now - prev) / 1000), BAD = window.Rotors.BAD; prev = now; clock += dt;
+      const due = Math.min(BAD, Math.ceil(BAD * Math.pow(clock / FILL, 1.6)));        // slowly at first, so the first few can be followed
+      while (all.length < due) air.push(cast());
+      air = air.filter(o => {
+        o.v += 2.6 * h * dt; o.y += o.v * dt;
+        if (o.y < spot(o)[1]) return true;
+        land(o); return false;
+      });
+      if (landed === BAD) held += dt;
+      if (held > HOLD) fresh(); else draw();
+      if (now - told > 110) { told = now; tell(); }
+      wake();
+    }
+    function wake() {
+      if (!on || reduce || userPaused || !visible || document.hidden || pid) return;
+      prev = performance.now();
+      pid = requestAnimationFrame(t => { prev = Math.min(prev, t - 16); loop(t); });
+    }
+    let rz3 = 0;
+    addEventListener('resize', () => { clearTimeout(rz3); rz3 = setTimeout(() => { if (on) { layout(); draw(); } }, 150); });
+    document.getElementById('u-new').addEventListener('click', () => { if (on) fresh(); });
+    return { wake, load, secs: () => 22, start: () => load().then(() => { fresh(); on = true; wake(); }), stop: () => { on = false; } };
+  })();
+
   /* The models take turns. To add one: a tab and a .readout in index.html, and an entry here with
      start() (a promise is fine), stop(), secs() on screen, a class for the header, and load() to fetch early. */
   const schlogl = {
@@ -373,7 +495,7 @@
     start: () => { active = true; reseed((Math.random() * 4294967296) >>> 0); disp.fill(0); if (reduce) staticRender(); schedule(); },
     stop: () => { active = false; }
   };
-  const SCENES = [{ m: schlogl, cls: 'show-schlogl' }, { m: waves, cls: 'show-waves' }, { m: towns, cls: 'show-towns' }, { m: luck, cls: 'show-luck' }];
+  const SCENES = [{ m: schlogl, cls: 'show-schlogl' }, { m: waves, cls: 'show-waves' }, { m: towns, cls: 'show-towns' }, { m: luck, cls: 'show-luck' }, { m: rotors, cls: 'show-rotors' }];
   const tabs = [...document.querySelectorAll('#tabs button')], outs = [...document.querySelectorAll('.deck .readout')];
   let cur = 0, spent = 0, busy = false;
   function show(k) {

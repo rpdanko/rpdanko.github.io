@@ -20,6 +20,7 @@
     <canvas id="waves" aria-hidden="true"></canvas>
     <canvas id="towns" aria-hidden="true"></canvas>
     <canvas id="luck" aria-hidden="true"></canvas>
+    <canvas id="rotors" aria-hidden="true"></canvas>
     <div class="scrim" aria-hidden="true"></div>
     <div class="axis" aria-hidden="true">
       <span class="tick hi" style="top:25.7%">x ≈ 565 · high state</span>
@@ -58,6 +59,7 @@
     <button type="button" aria-pressed="false">Rock, paper, scissors<i></i></button>
     <button type="button" aria-pressed="false">Measles outbreaks<i></i></button>
     <button type="button" aria-pressed="false">The color of luck<i></i></button>
+    <button type="button" aria-pressed="false">Unlucky twice<i></i></button>
   </div>
   <div class="readout">
     <p class="live"><span class="dot" aria-hidden="true"></span>Live in your browser: the Schlögl model, Gillespie's direct method. Each line is one trajectory.</p>
@@ -108,6 +110,20 @@
     </dl>
     <div class="controls">
       <button type="button" id="l-new" title="A new drop of 49 cells, and colonies grown from it again">New drop</button>
+      <button type="button" class="b-pause" aria-pressed="false">Pause</button>
+    </div>
+  </div>
+  <div class="readout off">
+    <p class="live"><span class="dot" aria-hidden="true"></span>Live in your browser: a motor factory whose machine never fails. Flaws land at random, and the teal rotors got two or more. The gold lines are a real factory's counts from 1989. <a class="more" href="blog/unlucky-twice/">Read the post&nbsp;&rarr;</a></p>
+    <dl>
+      <div><dt>cast</dt><dd id="u-cast">0</dd></div>
+      <div><dt>bad</dt><dd id="u-bad">0</dd></div>
+      <div><dt>9+ wide</dt><dd id="u-wide">0</dd></div>
+      <div><dt>in 1989</dt><dd>23</dd></div>
+      <div><dt>seed</dt><dd id="u-seed">–</dd></div>
+    </dl>
+    <div class="controls">
+      <button type="button" id="u-new" title="Start the factory again with new luck">New factory</button>
       <button type="button" class="b-pause" aria-pressed="false">Pause</button>
     </div>
   </div>
