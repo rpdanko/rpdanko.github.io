@@ -181,7 +181,7 @@
   resize();
   let rz = 0;
   addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(resize, 120); });
-  const wake = () => { schedule(); waves.wake(); towns.wake(); luck.wake(); rotors.wake(); };
+  const wake = () => { schedule(); waves.wake(); towns.wake(); luck.wake(); rotors.wake(); dishes.wake(); };
   document.addEventListener('visibilitychange', wake);
   new IntersectionObserver(e => { visible = e[0].isIntersecting; wake(); }).observe(hero);
 
@@ -488,6 +488,116 @@
     return { wake, load, secs: () => 22, start: () => load().then(() => { fresh(); on = true; wake(); }), stop: () => { on = false; } };
   })();
 
+  /* ------------------------------------------------------------------
+     Hero, sixth model: the forgetful bacteria of the how-bacteria-vote post, with and without walls.
+       a lit cell goes dark at rate 1; a dark one lights up sooner the more signal its room holds
+     Two dishes of 128 cells. Walls split the left one into rooms that share no signal. The chart is the share of
+     cells lit: teal, one line for each room; gold, the dish without walls. The post's own simulator (dish.js) does the
+     work; fetched when first needed.
+     ------------------------------------------------------------------ */
+  const dishes = (() => {
+    const c = document.getElementById('dishes'), g = c.getContext('2d'), CELLS = 128, END = 240, RATE = 11, HOLD = 4, TAU = Math.PI * 2;
+    const GOLD = '#ffc857', TEAL = '#2dc8b2', out = ['d-rooms', 'd-open', 'd-t', 'd-seed'].map(i => document.getElementById(i));
+    const PLACE = [];
+    for (let k = 0; k < 8; k++) [[1, .22], [2, .4], [3, .57], [4, .74], [6, .915]].forEach(([n, r]) => {
+      for (let j = 0; j < n; j++) { const a = -TAU / 4 + (k + (j + .5) / n) * TAU / 8; PLACE.push([r * Math.cos(a), r * Math.sin(a)]); }
+    });
+    let on = false, loading = null, rooms = [], open = null, size = 16, t = 0, past = [], glowL, glowR, held = 0, pid = 0, prev = 0, told = 0, w = 0, h = 0, d = 1;
+    const load = () => loading = loading || new Promise((ok, no) => {
+      const e = document.createElement('script');
+      e.src = 'blog/how-bacteria-vote/dish.js'; e.onload = ok; e.onerror = no; document.head.appendChild(e);
+    }).catch(e => { loading = null; throw e; });
+
+    function layout() {
+      const q = c.getBoundingClientRect(); d = Math.min(window.devicePixelRatio || 1, 2);
+      w = c.width = Math.max(1, Math.round(q.width * d)); h = c.height = Math.max(1, Math.round(q.height * d));
+    }
+    function keep() { past.push([t, rooms.map(r => r.count() / size), open.count() / CELLS]); }
+    function step(dt) {
+      t = Math.min(END, t + dt); rooms.forEach(r => r.run(t)); open.run(t);
+      if (t - past[past.length - 1][0] >= .5) keep();
+    }
+    function glow(f) {                                     // cells fade in and out, so that nothing flashes
+      for (let i = 0; i < CELLS; i++) {
+        glowL[i] += (rooms[Math.floor(i / size)].lit[i % size] - glowL[i]) * f; glowR[i] += (open.lit[i] - glowR[i]) * f;
+      }
+    }
+    function dish(x, y, r, list, b) {
+      const n = list.length;
+      list.forEach((o, q) => {                             // the haze is the signal in each room
+        const s = Math.min(1, o.signal / (10 * o.N));
+        g.beginPath(); if (n > 1) g.moveTo(x, y); g.arc(x, y, r, -TAU / 4 + q * TAU / n, -TAU / 4 + (q + 1) * TAU / n); g.closePath();
+        g.fillStyle = `rgb(${[14 + 14 * s, 22 + 78 * s, 38 + 112 * s].map(Math.round)})`; g.fill();
+      });
+      g.save(); g.beginPath(); g.arc(x, y, r, 0, TAU); g.clip(); g.globalCompositeOperation = 'lighter';
+      const k = r * .17;
+      for (let i = 0; i < CELLS; i++) if (b[i] > .03) {
+        const u = x + PLACE[i][0] * r, v = y + PLACE[i][1] * r, z = g.createRadialGradient(u, v, 0, u, v, k);
+        z.addColorStop(0, `rgba(95,240,215,${.5 * b[i]})`); z.addColorStop(1, 'rgba(95,240,215,0)');
+        g.fillStyle = z; g.fillRect(u - k, v - k, 2 * k, 2 * k);
+      }
+      g.restore();
+      for (let i = 0; i < CELLS; i++) {
+        const v = b[i]; g.beginPath(); g.arc(x + PLACE[i][0] * r, y + PLACE[i][1] * r, r * .042, 0, TAU);
+        g.fillStyle = `rgb(${[52 + 118 * v, 72 + 183 * v, 108 + 132 * v].map(Math.round)})`; g.fill();
+      }
+      g.strokeStyle = '#ece8df'; g.lineWidth = Math.max(2 * d, r * .016); g.lineCap = 'round'; g.beginPath();
+      if (n > 1) for (let i = 0; i < n; i++) { const a = -TAU / 4 + i * TAU / n; g.moveTo(x, y); g.lineTo(x + r * Math.cos(a), y + r * Math.sin(a)); }
+      g.moveTo(x + r, y); g.arc(x, y, r, 0, TAU); g.stroke();
+    }
+    function draw() {
+      g.clearRect(0, 0, w, h);
+      const wide = w >= 860 * d, top = h * (wide ? .64 : .2), floor = h - 26 * d, X = v => (w - (wide ? 56 : 0) * d) * v / END, Y = v => floor + (top - floor) * v;
+      g.font = `400 ${11 * d}px "IBM Plex Mono", monospace`; g.textAlign = 'right'; g.textBaseline = 'bottom'; g.lineWidth = d;
+      [[0, '0%'], [.5, '50%'], [1, '100% of cells lit']].forEach(([v, s]) => {
+        g.strokeStyle = '#262a31'; g.beginPath(); g.moveTo(0, Y(v)); g.lineTo(w, Y(v)); g.stroke();
+        g.fillStyle = '#98958d'; g.fillText(s, w - 12 * d, Y(v) - 4 * d);
+      });
+      const line = (f, ink, lw, al) => {
+        let s = null; g.beginPath();
+        past.forEach((p, i) => { s = s === null ? f(p) : s + (f(p) - s) * .3; g[i ? 'lineTo' : 'moveTo'](X(p[0]), Y(s)); });
+        g.strokeStyle = ink; g.globalAlpha = al; g.lineWidth = lw * d; g.lineJoin = 'round'; g.stroke(); g.globalAlpha = 1;
+      };
+      rooms.forEach((r, i) => line(p => p[1][i], TEAL, 1.5, .7)); line(p => p[2], GOLD, 2.6, 1);
+      if (!wide) return;
+      const r = Math.min(w * .115, h * .215), y = 84 * d + r, x2 = w - 40 * d - r, x1 = x2 - 2 * r - 28 * d;
+      dish(x1, y, r, rooms, glowL); dish(x2, y, r, [open], glowR);
+      g.textAlign = 'center'; g.textBaseline = 'top'; g.font = `500 ${13 * d}px "IBM Plex Mono", monospace`;
+      g.fillStyle = TEAL; g.fillText(rooms.length + ' rooms of ' + size + ' cells', x1, y + r + 12 * d);
+      g.fillStyle = GOLD; g.fillText('no walls, 128 cells', x2, y + r + 12 * d);
+    }
+    function tell() {
+      out[0].textContent = rooms.filter(r => r.isLit).length + ' of ' + rooms.length; out[1].textContent = open.count() + ' of 128'; out[2].textContent = Math.floor(t);
+    }
+    function fresh() {
+      const seed = (Math.random() * 4294967296) >>> 0, u = window.Dish.random(seed);
+      rooms = Array.from({ length: CELLS / size }, () => new window.Dish.Room(size, u)); open = new window.Dish.Room(CELLS, u);
+      glowL = new Float32Array(CELLS); glowR = new Float32Array(CELLS); t = held = 0; past = []; keep(); glow(1);
+      out[3].textContent = '0x' + seed.toString(16).padStart(8, '0');
+      layout();
+      if (reduce) { while (t < END) step(.5); glow(1); }
+      draw(); tell();
+    }
+    function loop(now) {
+      pid = 0;
+      const dt = Math.min(0.05, (now - prev) / 1000); prev = now;
+      if (t < END) { step(dt * RATE); glow(1 - Math.exp(-dt / .26)); draw(); } else held += dt;
+      if (held > HOLD) fresh();
+      if (now - told > 110) { told = now; tell(); }
+      wake();
+    }
+    function wake() {
+      if (!on || reduce || userPaused || !visible || document.hidden || pid) return;
+      prev = performance.now();
+      pid = requestAnimationFrame(t => { prev = Math.min(prev, t - 16); loop(t); });
+    }
+    let rz4 = 0;
+    addEventListener('resize', () => { clearTimeout(rz4); rz4 = setTimeout(() => { if (on) { layout(); draw(); } }, 150); });
+    document.getElementById('d-walls').addEventListener('click', () => { if (on) { size = size === 64 ? 16 : size * 2; fresh(); } });
+    document.getElementById('d-new').addEventListener('click', () => { if (on) fresh(); });
+    return { wake, load, secs: () => END / RATE + 3, start: () => load().then(() => { fresh(); on = true; wake(); }), stop: () => { on = false; } };
+  })();
+
   /* The models take turns. To add one: a tab and a .readout in index.html, and an entry here with
      start() (a promise is fine), stop(), secs() on screen, a class for the header, and load() to fetch early. */
   const schlogl = {
@@ -495,7 +605,7 @@
     start: () => { active = true; reseed((Math.random() * 4294967296) >>> 0); disp.fill(0); if (reduce) staticRender(); schedule(); },
     stop: () => { active = false; }
   };
-  const SCENES = [{ m: schlogl, cls: 'show-schlogl' }, { m: waves, cls: 'show-waves' }, { m: towns, cls: 'show-towns' }, { m: luck, cls: 'show-luck' }, { m: rotors, cls: 'show-rotors' }];
+  const SCENES = [{ m: schlogl, cls: 'show-schlogl' }, { m: waves, cls: 'show-waves' }, { m: towns, cls: 'show-towns' }, { m: luck, cls: 'show-luck' }, { m: rotors, cls: 'show-rotors' }, { m: dishes, cls: 'show-dishes' }];
   const tabs = [...document.querySelectorAll('#tabs button')], outs = [...document.querySelectorAll('.deck .readout')];
   let cur = 0, spent = 0, busy = false;
   function show(k) {

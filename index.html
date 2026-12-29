@@ -21,6 +21,7 @@
     <canvas id="towns" aria-hidden="true"></canvas>
     <canvas id="luck" aria-hidden="true"></canvas>
     <canvas id="rotors" aria-hidden="true"></canvas>
+    <canvas id="dishes" aria-hidden="true"></canvas>
     <div class="scrim" aria-hidden="true"></div>
     <div class="axis" aria-hidden="true">
       <span class="tick hi" style="top:25.7%">x ≈ 565 · high state</span>
@@ -60,6 +61,7 @@
     <button type="button" aria-pressed="false">Measles outbreaks<i></i></button>
     <button type="button" aria-pressed="false">The color of luck<i></i></button>
     <button type="button" aria-pressed="false">Unlucky twice<i></i></button>
+    <button type="button" aria-pressed="false">Bacteria vote<i></i></button>
   </div>
   <div class="readout">
     <p class="live"><span class="dot" aria-hidden="true"></span>Live in your browser: the Schlögl model, Gillespie's direct method. Each line is one trajectory.</p>
@@ -124,6 +126,20 @@
     </dl>
     <div class="controls">
       <button type="button" id="u-new" title="Start the factory again with new luck">New factory</button>
+      <button type="button" class="b-pause" aria-pressed="false">Pause</button>
+    </div>
+  </div>
+  <div class="readout off">
+    <p class="live"><span class="dot" aria-hidden="true"></span>Live in your browser: the same 128 glowing bacteria, with walls (teal, a line for each room) and without (gold). A cell forgets quickly, but a crowd that shares a signal stays lit. <a class="more" href="blog/how-bacteria-vote/">Read the post&nbsp;&rarr;</a></p>
+    <dl>
+      <div><dt>rooms lit</dt><dd id="d-rooms">–</dd></div>
+      <div><dt>no walls, lit</dt><dd id="d-open">–</dd></div>
+      <div><dt>time</dt><dd id="d-t">0</dd></div>
+      <div><dt>seed</dt><dd id="d-seed">–</dd></div>
+    </dl>
+    <div class="controls">
+      <button type="button" id="d-walls" title="Take down walls: 8 rooms of 16, 4 of 32, 2 of 64, and around again">Bigger rooms</button>
+      <button type="button" id="d-new" title="Light both dishes again, with new luck">Start again</button>
       <button type="button" class="b-pause" aria-pressed="false">Pause</button>
     </div>
   </div>
