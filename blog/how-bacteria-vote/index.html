@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How bacteria take a vote</title>
+<meta name="description" content="The Hawaiian bobtail squid hunts at night with a lamp in its belly. The glow hides its outline from predators looking up. The light is run by a dense crowd of bacteria inside the squid.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="How bacteria take a vote">
+<meta property="og:description" content="The Hawaiian bobtail squid hunts at night with a lamp in its belly. The glow hides its outline from predators looking up. The light is run by a dense crowd of bacteria inside the squid.">
+<meta property="og:image" content="https://rpdanko.github.io/blog/how-bacteria-vote/share_film.png">
+<meta property="og:image:width" content="1920">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="A drawing of a round orange squid in a dark blue sea. In its belly is a glowing window full of tiny lights, a crowd of bacteria.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="How bacteria take a vote">
+<meta name="twitter:description" content="The Hawaiian bobtail squid hunts at night with a lamp in its belly. The glow hides its outline from predators looking up. The light is run by a dense crowd of bacteria inside the squid.">
+<meta name="twitter:image" content="https://rpdanko.github.io/blog/how-bacteria-vote/share_film.png">
+<meta property="og:url" content="https://rpdanko.github.io/blog/how-bacteria-vote/">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&amp;family=IBM+Plex+Mono:wght@400;500&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&amp;family=IBM+Plex+Mono:wght@400;500&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet"></noscript>
+<script>document.documentElement.className="js"</script>
+<style>
+/* the look of this post, taken from day 3 (ep02_surfing/post_1227/page/page.css). The live dishes bring their own dish.css. */
+:root{color-scheme:light dark;--bg:#f5f2ea;--ink:#16181c;--dim:#5d5b54;--line:#d9d4c6;--card:#ebe6da;--rule:#c26a00;--hot:#8f4e00;
+--display:"Bricolage Grotesque","Arial Narrow",system-ui,sans-serif;--sans:"IBM Plex Sans",system-ui,"Segoe UI",Roboto,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Consolas,Menlo,monospace}
+@media (prefers-color-scheme:dark){:root{--bg:#0b0c0e;--ink:#ece8df;--dim:#98958d;--line:#262a31;--card:#131519;--rule:#ffb347;--hot:#ffb347}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1.125rem/1.65 var(--sans);text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased;font-variant-numeric:lining-nums}
+main{display:grid;grid-template-columns:minmax(1.25rem,1fr) minmax(0,40rem) minmax(1.25rem,1fr);padding:3.2rem 0 5rem}
+main>*{grid-column:2;min-width:0}
+h1,h2,h3{font-family:var(--display);text-wrap:balance}
+h2{font-weight:800;font-size:clamp(1.8rem,4vw,2.5rem);line-height:1.05;letter-spacing:-.03em;margin:4rem 0 1.1rem}
+main>h2:first-child{margin-top:0}
+h3{font-weight:600;font-size:1.25rem;line-height:1.3;letter-spacing:-.015em;margin:2rem 0 .5rem}
+p{margin:0 0 1.15rem;text-wrap:pretty}
+main ul,main ol{margin:0 0 1.3rem;padding-left:1.3rem}main li{margin:.45rem 0}
+main a{color:var(--ink);text-decoration-color:color-mix(in srgb,var(--rule) 75%,transparent);text-underline-offset:3px;overflow-wrap:anywhere}
+main a:hover{color:var(--hot)}
+a:focus-visible,.copy:focus-visible,pre:focus-visible,video:focus-visible{outline:2px solid var(--rule);outline-offset:3px;border-radius:4px}
+::selection{background:#ffb347;color:#0b0c0e}
+figure{margin:0}
+main figure{grid-column:1/-1;justify-self:center;width:min(100% - 2.5rem,58rem);margin:1.6rem 0 2.2rem}
+main figure img,main figure video,main figure picture{display:block;width:100%;height:auto;border-radius:12px;background:#0b0c0e}
+figcaption{max-width:40rem;margin:.75rem auto 0;font-size:.95rem;line-height:1.5;color:var(--dim)}
+.code{position:relative;margin:0 0 1.15rem}
+pre{margin:0;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:3.3rem 1.1rem 1rem;overflow-x:auto;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
+code{font:.86em/1.5 var(--mono)}pre code{font-size:.85rem}
+p code,li code{background:var(--card);border-radius:4px;padding:.1em .3em}
+.copy{position:absolute;top:.6rem;right:.6rem;min-height:2.2rem;padding:0 1rem;border:0;border-radius:999px;background:var(--ink);color:var(--bg);font:500 .8rem/1 var(--mono);cursor:pointer}
+.copy[hidden]{display:none}
+.refs{font-size:.9rem;line-height:1.5;color:var(--dim)}
+.todo{display:grid;place-items:center;min-height:15rem;padding:2rem;border:3px dashed #c26a00;border-radius:12px;background:#ffdf6b;color:#201a00;font:500 1rem/1.5 var(--mono);text-align:center}
+/* opening: always dark, as on the first post */
+#hero{color:#ece8df;background:#0b0c0e;color-scheme:dark;padding-bottom:clamp(28px,4vw,48px)}
+.top{display:flex;justify-content:space-between;align-items:center;padding:22px clamp(20px,4vw,48px);font:500 13px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.top a{color:#ece8df;text-decoration:none;padding:12px 0;margin:-12px 0}.top a:hover{color:#ffb347}.top div{display:flex;gap:clamp(14px,2.4vw,30px)}
+.top .mark{font:800 22px/1 var(--display);letter-spacing:-.02em;text-transform:none}.top .mark::after{content:".";color:#ffb347}
+.say1,.stagebox{width:min(100% - 2.5rem,64rem);margin:0 auto}
+.say1{padding:clamp(16px,2vw,24px) 0}
+#hero>.say1:first-of-type{padding:clamp(28px,3.4vw,48px) 0 clamp(20px,2.4vw,30px)}
+.say1 .by{margin:0 0 18px;font:400 13px/1.5 var(--mono);letter-spacing:.04em;color:#3fd0c0}
+.say1 h1{margin:0;font-weight:800;font-size:clamp(40px,5vw,66px);line-height:.95;letter-spacing:-.04em}
+.ask{margin:18px 0 0;max-width:40rem;font-size:clamp(1.15rem,2vw,1.4rem);line-height:1.45}
+.say1 .ask:first-child{margin-top:0}
+.stagebox img,.stagebox video{display:block;width:100%;height:auto;border-radius:12px;background:#0b0c0e}
+.stagebox figcaption{max-width:40rem;margin:.75rem 0 0;color:#a3a098}
+.stagebox .todo{margin-bottom:12px;min-height:0;padding:.8rem}
+.stagebox .onpaper{display:none}
+@media (max-width:40rem){main{padding-top:2.4rem}main figure{width:calc(100% - 1rem)}main figcaption{padding:0 .75rem}h2{margin-top:3.2rem}}
+main figure .onpaper{display:none}
+/* room kept for the live dishes, so that the text below does not jump when they start. Heights measured by live/test_page.mjs. */
+.js #dishes{min-height:964px;border-radius:14px;background:#080c14}
+@media (max-width:900px){.js #dishes{min-height:941px}}
+@media (max-width:800px){.js #dishes{min-height:885px}}
+@media (max-width:700px){.js #dishes{min-height:830px}}
+@media (max-width:600px){.js #dishes{min-height:786px}}
+@media (max-width:500px){.js #dishes{min-height:745px}}
+@media (max-width:430px){.js #dishes{min-height:712px}}
+@media (max-width:368px){.js #dishes{min-height:822px}}
+@media (max-width:340px){.js #dishes{min-height:810px}}
+.nojs{margin:0;padding:1rem 1.1rem;border:1px solid #262a31;border-radius:12px;background:#080c14;color:#a3a098;font-size:.95rem}
+@media print{.copy,main figure video,.stagebox video,.js .di-root .di-btns{display:none}main figure .onpaper,.stagebox .onpaper{display:block}#hero{-webkit-print-color-adjust:exact;print-color-adjust:exact}pre{padding-top:1rem}main figure,li{break-inside:avoid}h2{break-after:avoid}}
+/* the live dishes now stand between paragraphs */
+main .stagebox{margin:1.6rem auto 1rem}
+</style>
+<link rel="stylesheet" href="dish.css">
+</head>
+<body>
+<header id="hero">
+<nav class="top" aria-label="Site"><a class="mark" href="https://rpdanko.github.io/" aria-label="Robin P. Danko, home">rpd</a><div><a href="https://rpdanko.github.io/">Home</a><a href="https://rpdanko.github.io/blog/">Blog</a></div></nav>
+<div class="say1"><p class="by">Robin P. Danko · <time datetime="2026-12-29">December 29, 2026</time></p><h1>How bacteria take a vote</h1></div>
+<figure class="stagebox"><video width="1920" height="1080" data-tall="squid_tall.mp4" data-tallposter="squid_tall.jpg" data-tallsize="1080 1920" muted loop playsinline controls preload="none" poster="squid.jpg" aria-label="Silent film. A drawing of a round little squid, its arms curled under its head, floats in a dark blue sea. In its belly is a glowing round window full of tiny dots that flicker on and off. The view zooms into the belly until only the round plate is left: 128 dots, each dot a cell. Single cells keep going dark and lighting up again, but at every moment more than half of them are lit. A count below stays between 69 and 100 of 128."><source src="squid.mp4" type="video/mp4"><img src="squid.jpg" width="1920" height="1080" alt="Silent film. A drawing of a round little squid, its arms curled under its head, floats in a dark blue sea. In its belly is a glowing round window full of tiny dots that flicker on and off. The view zooms into the belly until only the round plate is left: 128 dots, each dot a cell. Single cells keep going dark and lighting up again, but at every moment more than half of them are lit. A count below stays between 69 and 100 of 128."></video><img class="onpaper" src="squid.jpg" width="1920" height="1080" alt="Silent film. A drawing of a round little squid, its arms curled under its head, floats in a dark blue sea. In its belly is a glowing round window full of tiny dots that flicker on and off. The view zooms into the belly until only the round plate is left: 128 dots, each dot a cell. Single cells keep going dark and lighting up again, but at every moment more than half of them are lit. A count below stays between 69 and 100 of 128."><figcaption>A bobtail squid, drawn for fun, and the crowd in its belly as we simulate it. Each dot is one cell, going dark and lighting up again.</figcaption></figure>
+<div class="say1"><p class="ask">The Hawaiian bobtail squid hunts at night with a lamp in its belly. The glow hides its outline from predators looking up. The light is run by a dense crowd of bacteria inside the squid.</p>
+<p class="ask">Every morning at dawn, the squid throws about 95% of them out. The few that stay behind multiply all day, and by nightfall there are enough to light the lamp again.</p>
+<p class="ask">The very first ones come from the sea. A squid hatches without any of these bacteria, called Vibrio fischeri, and picks up a few from the water around it within hours. Those few can grow into several hundred thousand. The ones it throws out go back into the sea, where they or their descendants may end up in another squid.</p>
+<p class="ask">So the squid has to grow its crowd again every day, and the bacteria glow only when they are in a crowd. How do they know when they&#x27;re in a crowd? Each cell leaks a little signal and listens for everyone else&#x27;s. It works like a vote: with enough signal around, the lights come on.</p>
+<p class="ask">But suppose each cell can&#x27;t remember any signals. How does the crowd keep the squid glowing even as individual members switch on and off?</p></div>
+</header>
+<main>
+<h2 id="a-very-forgetful-crowd">A very forgetful crowd</h2>
+<p>We built a simple crowd to find out. Each cell is either lit or dark, and there are three rules.</p>
+<ul><li>A lit cell goes dark at random, after 1 unit of time on average.</li><li>A dark cell can light up again. The more signal it hears, the sooner it does.</li><li>Every cell leaks signal into a shared pool, and a lit cell makes ten times as much as a dark one. The signal breaks down after a while.</li></ul>
+<p>Nothing in these rules lets a cell remember. Once it goes dark, it doesn&#x27;t know that it was ever lit.</p>
+<h2 id="taking-the-vote">Taking the vote</h2>
+<p>Start a colony of 128 cells with 50 of them lit, which is right on the fence. If a few extra cells happen to light up, there is more signal, so more cells follow. If a few happen to go dark, the signal fades and others go dark too.</p>
+<figure><video width="1920" height="1080" data-tall="vote_tall.mp4" data-tallposter="vote_tall.jpg" data-tallsize="1080 1920" muted loop playsinline controls preload="none" poster="vote.jpg" aria-label="Silent film. Two dishes of 128 cells, each with 50 cells lit at the start. In the left one more and more cells light up, and a blue haze of signal fills the dish. In the right one the lights go out one by one until only a few are left. The end says that of 400 colonies, 191 ended lit and 209 dark."><source src="vote.mp4" type="video/mp4"><img src="vote.jpg" width="1920" height="1080" alt="Silent film. Two dishes of 128 cells, each with 50 cells lit at the start. In the left one more and more cells light up, and a blue haze of signal fills the dish. In the right one the lights go out one by one until only a few are left. The end says that of 400 colonies, 191 ended lit and 209 dark."></video><img class="onpaper" src="vote.jpg" width="1920" height="1080" alt="Silent film. Two dishes of 128 cells, each with 50 cells lit at the start. In the left one more and more cells light up, and a blue haze of signal fills the dish. In the right one the lights go out one by one until only a few are left. The end says that of 400 colonies, 191 ended lit and 209 dark."><figcaption>Two colonies with the same rules and the same start, 50 of 128 cells lit. The blue haze is the signal they share.</figcaption></figure>
+<p>We ran this 400 times. The colony ended up lit 191 times and dark 209 times.</p>
+<h2 id="keeping-the-decision">Keeping the decision</h2>
+<p>Now start with a colony that is already lit, and wait.</p>
+<p>Cells keep going dark, but the others are still making signal, and it soon calls them back. So the colony stays lit much longer than any of its cells. It isn&#x27;t safe, though. If enough cells happen to go dark at about the same time, there is too little signal to call them back, and the whole colony goes dark.</p>
+<p>How long does that take? With 16 cells, about 45 units of time on average. With 32 cells it takes about 120, and with 64 about 660. With 128 cells, it takes about 21,000.</p>
+<p>To get a feeling for that, say a cell stays lit for an hour. Then 16 cells stay lit for about two days, and 128 cells for more than two years.</p>
+<figure><video width="1920" height="1080" data-tall="sizes_tall.mp4" data-tallposter="sizes_tall.jpg" data-tallsize="1080 1920" muted loop playsinline controls preload="none" poster="sizes.jpg" aria-label="Silent film. Four squares of 100 dots, for colonies of 16, 32, 64 and 128 cells. All dots start bright. The colonies of 16 cells go dark first, then those of 32, while those of 64 fade slowly. After 150 units of time 11%, 26%, 79% and 99% are lit. Nearly all the colonies of 128 cells are still bright at the end."><source src="sizes.mp4" type="video/mp4"><img src="sizes.jpg" width="1920" height="1080" alt="Silent film. Four squares of 100 dots, for colonies of 16, 32, 64 and 128 cells. All dots start bright. The colonies of 16 cells go dark first, then those of 32, while those of 64 fade slowly. After 150 units of time 11%, 26%, 79% and 99% are lit. Nearly all the colonies of 128 cells are still bright at the end."></video><img class="onpaper" src="sizes.jpg" width="1920" height="1080" alt="Silent film. Four squares of 100 dots, for colonies of 16, 32, 64 and 128 cells. All dots start bright. The colonies of 16 cells go dark first, then those of 32, while those of 64 fade slowly. After 150 units of time 11%, 26%, 79% and 99% are lit. Nearly all the colonies of 128 cells are still bright at the end."><figcaption>One hundred colonies of each size, all lit at the start. Each dot is a colony, and it fades as its cells go dark. The percentages count all our runs, at least 1,536 colonies of each size.</figcaption></figure>
+<h2 id="put-up-some-walls">Put up some walls</h2>
+<p>Is it the number of cells that matters, or that they all hear each other? We can test that. Take the dish of 128 cells and put up walls that the signal can&#x27;t cross. The cells are the same, and they are just as crowded as before.</p>
+<figure class="stagebox" id="opening"><div id="dishes"></div><noscript><p class="nojs">The live dishes need JavaScript. They run the model below: two dishes of 128 cells, one split into rooms by walls and one open, with every cell drawn as it goes dark and lights up again.</p></noscript></figure>
+<p><em>Both dishes hold 128 cells and start lit. Pick how many rooms the left one has, and guess how long its lights will last. Every cell is simulated here in your browser.</em></p>
+<p>In one run of ours with eight rooms of 16, every room had gone dark at some point by time 186. The dish without walls never had fewer than 61 cells lit.</p>
+<p>So the cells have to share the same signal for their number to help.</p>
+<h2 id="why-does-size-matter-so-much">Why does size matter so much?</h2>
+<p>A lit colony has about 67% of its cells lit. It is in trouble when that falls below about 39%.</p>
+<p>With 16 cells, that means about 5 cells too many going dark. That much bad luck comes along all the time. With 128 cells, it takes about 37, and the others are calling them back all the while.</p>
+<p>So every cell you add makes the bad luck rarer. From 64 cells on, each 16 extra cells make the light last about 2.4 times as long.</p>
+<figure><picture><source media="(max-width: 40rem)" srcset="memory_tall.png" width="1080" height="1920"><img src="memory_wide.png" width="1920" height="1080" alt="Chart of how long a lit colony stays lit, on average, against the number of cells in it. Each step up the side is ten times longer. The line climbs from about 45 at 16 cells to about 120 at 32, 660 at 64 and 21,000 at 128. White dots for simulated colonies of 16, 32 and 64 cells lie on the line." loading="lazy"></picture><figcaption>How long a lit colony stays lit, on average. Each step up the side is ten times longer. Line: exact calculation. White dots: simulated colonies. For 128 cells we only have the exact number.</figcaption></figure>
+<h2 id="what-an-average-can-t-tell-you">What an average can&#x27;t tell you</h2>
+<p>There is a shorter way to do this: skip the single cells and write equations for the average. Those equations say that a lit colony stays lit forever. They give the same answer for 16 cells and for 128, with walls or without.</p>
+<p>For 128 cells, &quot;forever&quot; isn&#x27;t a bad guess. For 16 it&#x27;s wrong within a couple of days, on the clock where a cell lasts an hour.</p>
+<h2 id="are-real-cells-like-this">Are real cells like this?</h2>
+<p>Partly. In 2010, Pablo Pérez and Stephen Hagen watched single Vibrio fischeri cells in a steady flow of signal. Some cells&#x27; light wavered by 20 to 40% within half an hour, but how bright a cell was overall tended to last for hours. So real cells are less forgetful than ours. They were also very uneven. Even with plenty of signal, about a quarter stayed too dim to see.</p>
+<p>So we built a second crowd, with cells about as uneven as the real ones. Uneven cells forget sooner. We started 400 lit colonies of 16 cells. After 40 doublings, the time in which a growing population would double 40 times, about half were lit. When we made the cells much more alike, all 400 were.</p>
+<p>Real cells can also remember on their own. In 2008, Joshua Williams and colleagues put part of the light switch into another bacterium, E. coli. How those cells responded to a weak signal depended on how much signal they had seen hours before, even though they made none themselves. Our simple cells have nothing like that.</p>
+<p>We haven&#x27;t found an experiment that shows how long a small lit crowd stays lit. It looks possible: in 2009, James Boedicker and colleagues trapped groups of 1 to 14 cells of another species, Pseudomonas aeruginosa, in tiny droplets, and watched which groups switched on. All the groups that started with seven cells or more did, but only 20% of those that started with one. We&#x27;d love to see it run the other way: start with groups that are lit, and time how long they last.</p>
+<p>And the squid? Even a young one holds several hundred thousand bacteria, a far bigger crowd than ours, so we don&#x27;t expect bad luck to put its lamp out. The squid does that itself, every morning at dawn.</p>
+<h2 id="try-it">Try it</h2>
+<p>The code is on GitHub, in <a href="https://github.com/rpdanko/12-days-of-modelling/tree/main/05-how-bacteria-vote">12 days of modelling</a>. <a href="model.py" download><code>model.py</code></a> puts walls into 200 dishes of 128 cells with ezgillespz, our simulator, and counts the rooms that are still lit. Change one line and guess first: how many walls can you take down before nearly every room stays lit?</p>
+<div class="code"><button type="button" class="copy" hidden>Copy</button><pre tabindex="0" role="region" aria-label="Code"><code>ROOM = 16            # cells in a room: try 32, 64, then 128</code></pre></div>
+<h2 id="how-we-did-it">How we did it</h2>
+<p>The rates of the simple crowd are chosen to show the idea, not measured. A dark cell lights up at rate 4 times h, where h rises from 1/64 with no signal to 1 with plenty, as the fourth power of the signal, and is about half at 7 molecules per cell. A dark cell makes 1 signal molecule per unit of time and a lit cell 10, and a molecule lasts 1 unit on average. A room with fewer cells is smaller in proportion, so the cells are equally crowded in every room. The times depend a lot on these choices: if a lit cell made 11 signal molecules instead of 10, 16 cells would stay lit for about 390 units of time instead of 45.</p>
+<p>The averaged equations have two resting states, with 67% and 7% of the cells lit, and a tipping point at 39%. &quot;Stays lit&quot; is the average time from the first until no more cells are lit than in the second: 1 of 16, 2 of 32, 4 of 64 or 9 of 128. These times are exact, from solving the chain of all possible numbers of lit cells and signal molecules: 45.0, 120.8, 661 and 20,953. Simulated colonies agree: 45.6 (error 1.0) from 2,000 colonies of 16, 123 (4) from 1,000 of 32, and 614 (33) from 400 of 64. When we stopped, 59 of those 64-cell colonies were still lit, and the estimate allows for that.</p>
+<p>A dark colony can light up again by chance. With 16 cells that takes about 350 units of time, so a few rooms may come back on while you watch. In the vote, a colony counts as lit if at least 39% of its cells are lit after 32 units of time.</p>
+<p>In the film of 100 colonies, brightness is the share of cells lit, averaged over the last 20 units of time. The cells have no positions in the model. Their places in the dish are only for show, and each cell fades in and out a little so that the picture doesn&#x27;t flash.</p>
+<p>The uneven cells: the protein that hears the signal arrives in bursts, about one per doubling, and is only lost as cells grow and divide. We fitted this version to the averages and the spread in the 2010 paper. The cells that are more alike follow the same averaged equations without the bursts. Here a colony counts as lit if its signal is above the tipping point, so one that went dark and came back counts too. How strong the signal is in the colony is our choice, so the 40 doublings show the direction of the effect, not a prediction for real cells. Our version misses one measurement: two hours after the signal arrives, its cells are too alike. Another version, with few light proteins and a steady supply of the listening protein, fits slightly better. We haven&#x27;t tested how long its colonies stay lit.</p>
+<p>Every reaction is simulated singly. The simulator, ezgillespz, is free for non-commercial research and teaching at not-for-profit educational institutions: <a href="https://github.com/rpdanko/ezgillespz">https://github.com/rpdanko/ezgillespz</a>. Models, films and text were made with the help of Claude, an AI model by Anthropic.</p>
+<h2 id="references">References</h2>
+<ul class="refs"><li>K. L. Visick, E. V. Stabb and E. G. Ruby. A lasting symbiosis: how Vibrio fischeri finds a squid partner and persists within its natural host. Nature Reviews Microbiology 19, 654-665 (2021).</li><li>J. McCann, E. V. Stabb, D. S. Millikan and E. G. Ruby. Population dynamics of Vibrio fischeri during infection of Euprymna scolopes. Applied and Environmental Microbiology 69, 5928-5934 (2003).</li><li>P. D. Pérez and S. J. Hagen. Heterogeneous response to a quorum-sensing signal in the luminescence of individual Vibrio fischeri. PLoS ONE 5, e15473 (2010).</li><li>J. W. Williams, X. Cui, A. Levchenko and A. M. Stevens. Robust and sensitive control of a quorum-sensing circuit by two interlocked feedback loops. Molecular Systems Biology 4, 234 (2008).</li><li>J. Q. Boedicker, M. E. Vincent and R. F. Ismagilov. Microfluidic confinement of single cells of bacteria in small volumes initiates high-density behavior of quorum sensing and growth and reveals its variability. Angewandte Chemie International Edition 48, 5908-5911 (2009).</li></ul>
+</main>
+<script src="dish.js"></script>
+<script>(function(){var calm=matchMedia("(prefers-reduced-motion: reduce)"),t=document.getElementById("dishes"),c=document.querySelectorAll(".copy");
+if(t)try{Dish.mount(t)}catch(e){var o=document.getElementById("opening");o.innerHTML=o.querySelector("noscript").textContent;o.removeAttribute("id");if(window.console)console.error(e)}
+c.forEach(function(b){var p=b.nextElementSibling;b.hidden=false;b.setAttribute("aria-live","polite");b.onclick=function(){
+function say(s){b.textContent=s;setTimeout(function(){b.textContent="Copy"},2000)}
+function old(){var r=document.createRange(),s=getSelection();r.selectNodeContents(p);s.removeAllRanges();s.addRange(r);say(document.execCommand("copy")?"Copied":"Selected")}
+if(navigator.clipboard)navigator.clipboard.writeText(p.textContent).then(function(){say("Copied")},old);else old()}});
+var small=matchMedia("(max-width: 40rem)");
+document.querySelectorAll("video[data-tall]").forEach(function(x){var w=[x.querySelector("source").getAttribute("src"),x.getAttribute("poster"),x.getAttribute("width"),x.getAttribute("height")],n=x.dataset.tallsize.split(" "),t=[x.dataset.tall,x.dataset.tallposter,n[0],n[1]],now=w;
+function pick(){var v=small.matches?t:w;if(v===now)return;now=v;x.src=v[0];x.poster=v[1];x.width=v[2];x.height=v[3]}pick();if(small.addEventListener)small.addEventListener("change",pick)});
+if(!("IntersectionObserver" in window))return;
+var io=new IntersectionObserver(function(es){es.forEach(function(e){var x=e.target;if(e.isIntersecting){if(!calm.matches&&!x.dataset.held){var p=x.play();if(p)p.catch(function(){})}}
+else if(!x.paused){x.dataset.auto="1";x.pause()}})},{threshold:.5});
+document.querySelectorAll("video").forEach(function(x){x.muted=true;io.observe(x);x.addEventListener("pause",function(){if(x.dataset.auto)delete x.dataset.auto;else x.dataset.held="1"});x.addEventListener("play",function(){delete x.dataset.held})})}());</script>
+</body>
+</html>
