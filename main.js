@@ -181,7 +181,7 @@
   resize();
   let rz = 0;
   addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(resize, 120); });
-  const wake = () => { schedule(); waves.wake(); towns.wake(); luck.wake(); rotors.wake(); dishes.wake(); };
+  const wake = () => { schedule(); waves.wake(); towns.wake(); luck.wake(); rotors.wake(); dishes.wake(); middle.wake(); };
   document.addEventListener('visibilitychange', wake);
   new IntersectionObserver(e => { visible = e[0].isIntersecting; wake(); }).observe(hero);
 
@@ -598,6 +598,127 @@
     return { wake, load, secs: () => END / RATE + 3, start: () => load().then(() => { fresh(); on = true; wake(); }), stop: () => { on = false; } };
   })();
 
+  /* ------------------------------------------------------------------
+     Hero, seventh model: the cell of the finding-the-middle post, stood on end.
+       MinD sticks to the membrane and pulls in more; MinE throws it off; for a while it cannot stick again
+     Each dot is one MinD on the membrane, coral while MinE holds it. The bands streaming left are the same cell over
+     the last minutes, brighter where more MinD sat; the gold curve is the average since the first minute. The post's
+     own simulator (cell.js) does the work, one hop or reaction at a time; fetched when first needed.
+     ------------------------------------------------------------------ */
+  const middle = (() => {
+    const c = document.getElementById('middle'), g = c.getContext('2d'), tape = document.createElement('canvas'), tg = tape.getContext('2d');
+    const RATE = 12, STEP = .5, SKIP = 60, SPAN = 5, COLS = 900, MANY = 700, STILL = 300, RO = .55, TAU = Math.PI * 2;      // SPAN: CSS px for one second of the cell
+    const TEAL = '#2dc8b2', CORAL = '#ff6b5e', GOLD = '#ffc857', MUTE = '#98958d', out = ['m-quiet', 'm-t', 'm-seed'].map(i => document.getElementById(i)), btn = document.getElementById('m-long');
+    let on = false, loading = null, sim = null, len = 4.6, sum = null, kept = 0, next = STEP, spots = null, round = 0, pid = 0, prev = 0, told = 0, w = 0, h = 0, d = 1;
+    const load = () => loading = loading || new Promise((ok, no) => {
+      const e = document.createElement('script');
+      e.src = 'blog/finding-the-middle/cell.js'; e.onload = ok; e.onerror = no; document.head.appendChild(e);
+    }).catch(e => { loading = null; throw e; });
+
+    function layout() {
+      const q = c.getBoundingClientRect(); d = Math.min(window.devicePixelRatio || 1, 2);
+      w = c.width = Math.max(1, Math.round(q.width * d)); h = c.height = Math.max(1, Math.round(q.height * d));
+    }
+    function column() {                                    // one more column of the record, and of the average
+      const S = sim.S, im = tg.createImageData(1, S);
+      tg.globalCompositeOperation = 'copy'; tg.drawImage(tape, -1, 0); tg.globalCompositeOperation = 'source-over';
+      for (let i = 0; i < S; i++) {
+        const m = sim.d[i] + sim.de[i], b = 1 - Math.exp(-m * S / sim.nD / 1.3);
+        im.data.set([11 + 30 * b, 12 + 150 * b, 14 + 134 * b, 255], 4 * i);
+        if (sim.t > SKIP) sum[i] += m / sim.nD;
+      }
+      tg.putImageData(im, COLS - 1, 0);
+      if (sim.t > SKIP) kept += STEP;
+    }
+    function advance(dt, ms) {                             // dt seconds of the cell, or as far as ms of work go
+      const goal = sim.t + dt, stop = performance.now() + ms;
+      while (sim.t < goal) {
+        const left = stop - performance.now();
+        if (left <= 0 || !sim.run(Math.min(goal, next), left)) break;
+        if (sim.t >= next) { column(); next += STEP; }
+      }
+    }
+    function draw() {
+      g.clearRect(0, 0, w, h);
+      const S = sim.S, wide = w >= 860 * d, top = wide ? 78 * d : 0, end = wide ? h - 46 * d : h, k = (end - top) / len, R = RO * k;
+      const avg = wide ? Math.min(110 * d, w * .08) : 0, x = wide ? w - 28 * d - avg - 14 * d - R : w, px = SPAN * STEP * d;
+      g.imageSmoothingEnabled = true;
+      g.drawImage(tape, x - COLS * px - (sim.t - next + STEP) / STEP * px + px, top, COLS * px, end - top);
+      if (!wide) return;
+      g.beginPath(); g.arc(x, top + R, R, TAU / 2, TAU); g.arc(x, end - R, R, 0, TAU / 2); g.closePath();
+      const f = g.createLinearGradient(x - R, 0, x + R, 0); f.addColorStop(0, '#1b2740'); f.addColorStop(.45, '#131d31'); f.addColorStop(1, '#0c1322');
+      g.save(); g.shadowColor = '#0b0c0e'; g.shadowBlur = 26 * d; g.fillStyle = f; g.fill(); g.restore();
+      g.fillStyle = '#0b0c0e'; g.fillRect(x + R + 2 * d, 0, w, h);
+      const a = Math.max(1.4 * d, k * .017);               // the n-th MinD of a slice always has the same spot: a dot comes or goes only when the number does
+      [[sim.d, 0, TEAL], [sim.de, MANY, CORAL]].forEach(([n, o, ink]) => {
+        g.fillStyle = ink;
+        for (let front = 0; front < 2; front++) {
+          g.globalAlpha = front ? .95 : .4;
+          for (let i = 0; i < S; i++) for (let j = 0, s = 3 * (2 * i * MANY + o); j < n[i] && j < MANY; j++, s += 3)
+            if (spots[s + 2] === front) g.fillRect(x + spots[s + 1] * k - a / 2, top + spots[s] * k - a / 2, a, a);
+        }
+      });
+      g.globalAlpha = 1;
+      g.beginPath(); g.arc(x, top + R, R, TAU / 2, TAU); g.arc(x, end - R, R, 0, TAU / 2); g.closePath();
+      g.strokeStyle = '#8d97ad'; g.lineWidth = 2 * d; g.stroke();
+      const x0 = x + R + 14 * d, Y = i => top + (i + .5) * (end - top) / S;
+      g.strokeStyle = '#3a404b'; g.lineWidth = d; g.beginPath(); g.moveTo(x0, top); g.lineTo(x0, end); g.stroke();
+      if (kept) {
+        const X = i => x0 + Math.min(1, sum[i] * STEP / kept * S / 1.35) * avg;
+        g.beginPath(); g.moveTo(x0, Y(0)); for (let i = 0; i < S; i++) g.lineTo(X(i), Y(i)); g.lineTo(x0, Y(S - 1)); g.closePath();
+        g.fillStyle = GOLD; g.globalAlpha = .18; g.fill(); g.globalAlpha = 1;
+        g.beginPath(); for (let i = 0; i < S; i++) g[i ? 'lineTo' : 'moveTo'](X(i), Y(i));
+        g.strokeStyle = GOLD; g.lineWidth = 2.5 * d; g.lineJoin = 'round'; g.stroke();
+      }
+      g.font = `400 ${11 * d}px "IBM Plex Mono", monospace`; g.textBaseline = 'top';
+      g.textAlign = 'center'; g.fillStyle = MUTE; g.fillText('now', x, end + 12 * d);
+      g.textAlign = 'right'; g.fillText('← earlier', x - R - 16 * d, end + 12 * d);
+      g.textAlign = 'left'; g.fillStyle = GOLD; g.fillText('average', x0, end + 12 * d);
+    }
+    function tell() {
+      const q = kept >= 90 ? window.Cell.quiet(sum) : [], t = Math.floor(sim.t);
+      out[0].textContent = q.length ? q.map(v => Math.round(100 * v) + '%').join(', ') : '–';
+      out[1].textContent = Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0');
+    }
+    function fresh() {
+      const seed = (Math.random() * 4294967296) >>> 0, me = ++round;
+      sim = new window.Cell.Sim(len, seed, { cuts: [] });
+      const S = sim.S, u = window.Cell.random(seed + 1);
+      sum = new Float64Array(S); kept = 0; next = STEP;
+      spots = new Float32Array(S * MANY * 6);
+      for (let i = 0; i < S * MANY * 2; i++) {
+        const z = (Math.floor(i / 2 / MANY) + u()) * sim.dz, e = Math.max(RO - z, z - (len - RO), 0), a = u() * TAU;
+        spots[3 * i] = z; spots[3 * i + 1] = Math.sqrt(Math.max(0, RO * RO - e * e)) * Math.cos(a) * .95; spots[3 * i + 2] = Math.sin(a) > 0 ? 1 : 0;
+      }
+      tape.width = COLS; tape.height = S;
+      out[2].textContent = '0x' + seed.toString(16).padStart(8, '0');
+      btn.textContent = len > 5 ? 'Normal cell' : 'Longer cell';
+      layout(); draw(); tell();
+      if (reduce) (function still() {                      // no motion: work it out in short pieces, then show the finished picture
+        if (me !== round) return;
+        advance(STILL - sim.t, 30);
+        if (sim.t < STILL) setTimeout(still, 4); else { draw(); tell(); }
+      })();
+    }
+    function loop(now) {
+      pid = 0;
+      const dt = Math.min(0.05, (now - prev) / 1000); prev = now;
+      advance(dt * RATE, 9); draw();
+      if (now - told > 110) { told = now; tell(); }
+      wake();
+    }
+    function wake() {
+      if (!on || reduce || userPaused || !visible || document.hidden || pid) return;
+      prev = performance.now();
+      pid = requestAnimationFrame(t => { prev = Math.min(prev, t - 16); loop(t); });
+    }
+    let rz5 = 0;
+    addEventListener('resize', () => { clearTimeout(rz5); rz5 = setTimeout(() => { if (on) { layout(); draw(); } }, 150); });
+    btn.addEventListener('click', () => { if (on) { len = len > 5 ? 4.6 : 10; fresh(); } });
+    document.getElementById('m-new').addEventListener('click', () => { if (on) fresh(); });
+    return { wake, load, secs: () => 30, start: () => load().then(() => { len = 4.6; fresh(); on = true; wake(); }), stop: () => { on = false; round++; } };
+  })();
+
   /* The models take turns. To add one: a tab and a .readout in index.html, and an entry here with
      start() (a promise is fine), stop(), secs() on screen, a class for the header, and load() to fetch early. */
   const schlogl = {
@@ -605,7 +726,7 @@
     start: () => { active = true; reseed((Math.random() * 4294967296) >>> 0); disp.fill(0); if (reduce) staticRender(); schedule(); },
     stop: () => { active = false; }
   };
-  const SCENES = [{ m: schlogl, cls: 'show-schlogl' }, { m: waves, cls: 'show-waves' }, { m: towns, cls: 'show-towns' }, { m: luck, cls: 'show-luck' }, { m: rotors, cls: 'show-rotors' }, { m: dishes, cls: 'show-dishes' }];
+  const SCENES = [{ m: schlogl, cls: 'show-schlogl' }, { m: waves, cls: 'show-waves' }, { m: towns, cls: 'show-towns' }, { m: luck, cls: 'show-luck' }, { m: rotors, cls: 'show-rotors' }, { m: dishes, cls: 'show-dishes' }, { m: middle, cls: 'show-middle' }];
   const tabs = [...document.querySelectorAll('#tabs button')], outs = [...document.querySelectorAll('.deck .readout')];
   let cur = 0, spent = 0, busy = false;
   function show(k) {

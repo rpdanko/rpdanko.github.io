@@ -22,6 +22,7 @@
     <canvas id="luck" aria-hidden="true"></canvas>
     <canvas id="rotors" aria-hidden="true"></canvas>
     <canvas id="dishes" aria-hidden="true"></canvas>
+    <canvas id="middle" aria-hidden="true"></canvas>
     <div class="scrim" aria-hidden="true"></div>
     <div class="axis" aria-hidden="true">
       <span class="tick hi" style="top:25.7%">x ≈ 565 · high state</span>
@@ -62,6 +63,7 @@
     <button type="button" aria-pressed="false">The color of luck<i></i></button>
     <button type="button" aria-pressed="false">Unlucky twice<i></i></button>
     <button type="button" aria-pressed="false">Bacteria vote<i></i></button>
+    <button type="button" aria-pressed="false">Finding the middle<i></i></button>
   </div>
   <div class="readout">
     <p class="live"><span class="dot" aria-hidden="true"></span>Live in your browser: the Schlögl model, Gillespie's direct method. Each line is one trajectory.</p>
@@ -140,6 +142,19 @@
     <div class="controls">
       <button type="button" id="d-walls" title="Take down walls: 8 rooms of 16, 4 of 32, 2 of 64, and around again">Bigger rooms</button>
       <button type="button" id="d-new" title="Light both dishes again, with new luck">Start again</button>
+      <button type="button" class="b-pause" aria-pressed="false">Pause</button>
+    </div>
+  </div>
+  <div class="readout off">
+    <p class="live"><span class="dot" aria-hidden="true"></span>Live in your browser: a simulated bacterium, stood on end. <span class="m-wide">Each dot is one MinD, a protein (coral while another, MinE, holds it). The crowd swings from end to end, so over time the middle of a normal cell has the least of it (gold).</span><span class="m-narrow">The bands show where in the cell a protein, MinD, has been. It swings from end to end, so over time the middle of a normal cell has the least of it.</span> <a class="more" href="blog/finding-the-middle/">Read the post&nbsp;&rarr;</a></p>
+    <dl>
+      <div><dt>least MinD at</dt><dd id="m-quiet">–</dd></div>
+      <div><dt>time in the cell</dt><dd id="m-t">0:00</dd></div>
+      <div><dt>seed</dt><dd id="m-seed">–</dd></div>
+    </dl>
+    <div class="controls">
+      <button type="button" id="m-long" title="Switch between a cell of 4.6 and one of 10 micrometers">Longer cell</button>
+      <button type="button" id="m-new" title="A new cell, with the proteins spread evenly and new luck">Start again</button>
       <button type="button" class="b-pause" aria-pressed="false">Pause</button>
     </div>
   </div>
