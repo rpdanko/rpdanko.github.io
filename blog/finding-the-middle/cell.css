@@ -1,0 +1,16 @@
+/* The live cell. Every class begins with ce-, and nothing outside .ce-root is touched. */
+.ce-root{box-sizing:border-box;position:relative;width:100%;padding:clamp(16px,3vw,32px) clamp(12px,3vw,36px);background:#080c14;color:#f2f4f8;border-radius:14px;font:400 16px/1.45 var(--sans,"Segoe UI",system-ui,sans-serif);-webkit-text-size-adjust:100%}
+.ce-root *{box-sizing:border-box}.ce-root p{margin:0}
+.ce-root .ce-ask{max-width:640px;margin:0 auto 10px;text-align:center;font-size:clamp(16px,2vw,19px);text-wrap:balance}
+.ce-root .ce-stage{display:block;width:100%;height:420px;touch-action:pan-y;-webkit-user-select:none;user-select:none;border-radius:8px}
+.ce-root .ce-say{margin:14px auto 10px;min-height:2.9em;display:grid;place-items:center;text-align:center;font-size:18px;font-variant-numeric:tabular-nums;text-wrap:balance}
+.ce-root .ce-len{display:flex;align-items:center;gap:14px;max-width:620px;margin:0 auto 14px;font-weight:600}
+.ce-root .ce-range{flex:1;min-width:0;height:44px;margin:0;accent-color:#f2f4f8;cursor:pointer;background:none}
+.ce-root .ce-um{min-width:4.6em;text-align:right;font-variant-numeric:tabular-nums}
+.ce-root .ce-btns{display:flex;justify-content:center;gap:10px;margin:0 auto 12px;max-width:420px}
+.ce-root button{appearance:none;margin:0;min-height:48px;padding:0 10px;border:1.5px solid #59627a;border-radius:999px;background:#0d1320;color:#f2f4f8;font:600 15px/1.15 var(--sans,"Segoe UI",system-ui,sans-serif);cursor:pointer;touch-action:manipulation;flex:1 1 90px}
+.ce-root button:hover{border-color:#f2f4f8}.ce-root button:disabled{opacity:.45;cursor:default}
+.ce-root button:focus-visible,.ce-root .ce-stage:focus-visible,.ce-root .ce-range:focus-visible{outline:3px solid #f2f4f8;outline-offset:3px}
+.ce-root .ce-small{font-size:14px;color:#a9b0bf;text-align:center}.ce-root .ce-seed{white-space:nowrap}
+.ce-root .ce-dot{display:inline-block;width:10px;height:10px;margin:0 6px 0 12px;border-radius:50%;background:#2dc8b2}.ce-root .ce-c{background:#ff6b5e}.ce-root .ce-g{background:#ffc857}
+.ce-root .ce-live{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}

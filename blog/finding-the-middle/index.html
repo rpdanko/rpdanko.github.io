@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How a bacterium finds its middle</title>
+<meta name="description" content="An E. coli cell is a rod a few micrometers long, a few thousandths of a millimeter. It grows longer, and then it cuts itself in two.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="How a bacterium finds its middle">
+<meta property="og:description" content="An E. coli cell is a rod a few micrometers long, a few thousandths of a millimeter. It grows longer, and then it cuts itself in two.">
+<meta property="og:image" content="https://rpdanko.github.io/blog/finding-the-middle/share_film.png">
+<meta property="og:image:width" content="1920">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="A drawn, rod-shaped bacterium with thin hairs. Inside it, thousands of small green lights crowd one end.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="How a bacterium finds its middle">
+<meta name="twitter:description" content="An E. coli cell is a rod a few micrometers long, a few thousandths of a millimeter. It grows longer, and then it cuts itself in two.">
+<meta name="twitter:image" content="https://rpdanko.github.io/blog/finding-the-middle/share_film.png">
+<meta property="og:url" content="https://rpdanko.github.io/blog/finding-the-middle/">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&amp;family=IBM+Plex+Mono:wght@400;500&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&amp;family=IBM+Plex+Mono:wght@400;500&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet"></noscript>
+<script>document.documentElement.className="js"</script>
+<style>
+/* the look of this post, taken from day 3 (ep02_surfing/post_1227/page/page.css). The live cell bring their own cell.css. */
+:root{color-scheme:light dark;--bg:#f5f2ea;--ink:#16181c;--dim:#5d5b54;--line:#d9d4c6;--card:#ebe6da;--rule:#c26a00;--hot:#8f4e00;
+--display:"Bricolage Grotesque","Arial Narrow",system-ui,sans-serif;--sans:"IBM Plex Sans",system-ui,"Segoe UI",Roboto,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Consolas,Menlo,monospace}
+@media (prefers-color-scheme:dark){:root{--bg:#0b0c0e;--ink:#ece8df;--dim:#98958d;--line:#262a31;--card:#131519;--rule:#ffb347;--hot:#ffb347}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1.125rem/1.65 var(--sans);text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased;font-variant-numeric:lining-nums}
+main{display:grid;grid-template-columns:minmax(1.25rem,1fr) minmax(0,40rem) minmax(1.25rem,1fr);padding:3.2rem 0 5rem}
+main>*{grid-column:2;min-width:0}
+h1,h2,h3{font-family:var(--display);text-wrap:balance}
+h2{font-weight:800;font-size:clamp(1.8rem,4vw,2.5rem);line-height:1.05;letter-spacing:-.03em;margin:4rem 0 1.1rem}
+main>h2:first-child{margin-top:0}
+h3{font-weight:600;font-size:1.25rem;line-height:1.3;letter-spacing:-.015em;margin:2rem 0 .5rem}
+p{margin:0 0 1.15rem;text-wrap:pretty}
+main ul,main ol{margin:0 0 1.3rem;padding-left:1.3rem}main li{margin:.45rem 0}
+main a{color:var(--ink);text-decoration-color:color-mix(in srgb,var(--rule) 75%,transparent);text-underline-offset:3px;overflow-wrap:anywhere}
+main a:hover{color:var(--hot)}
+a:focus-visible,.copy:focus-visible,pre:focus-visible,video:focus-visible{outline:2px solid var(--rule);outline-offset:3px;border-radius:4px}
+::selection{background:#ffb347;color:#0b0c0e}
+figure{margin:0}
+main figure{grid-column:1/-1;justify-self:center;width:min(100% - 2.5rem,58rem);margin:1.6rem 0 2.2rem}
+main figure img,main figure video,main figure picture{display:block;width:100%;height:auto;border-radius:12px;background:#0b0c0e}
+figcaption{max-width:40rem;margin:.75rem auto 0;font-size:.95rem;line-height:1.5;color:var(--dim)}
+.code{position:relative;margin:0 0 1.15rem}
+pre{margin:0;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:3.3rem 1.1rem 1rem;overflow-x:auto;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
+code{font:.86em/1.5 var(--mono)}pre code{font-size:.85rem}
+p code,li code{background:var(--card);border-radius:4px;padding:.1em .3em}
+.copy{position:absolute;top:.6rem;right:.6rem;min-height:2.2rem;padding:0 1rem;border:0;border-radius:999px;background:var(--ink);color:var(--bg);font:500 .8rem/1 var(--mono);cursor:pointer}
+.copy[hidden]{display:none}
+.refs{font-size:.9rem;line-height:1.5;color:var(--dim)}
+.todo{display:grid;place-items:center;min-height:15rem;padding:2rem;border:3px dashed #c26a00;border-radius:12px;background:#ffdf6b;color:#201a00;font:500 1rem/1.5 var(--mono);text-align:center}
+/* opening: always dark, as on the first post */
+#hero{color:#ece8df;background:#0b0c0e;color-scheme:dark;padding-bottom:clamp(28px,4vw,48px)}
+.top{display:flex;justify-content:space-between;align-items:center;padding:22px clamp(20px,4vw,48px);font:500 13px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.top a{color:#ece8df;text-decoration:none;padding:12px 0;margin:-12px 0}.top a:hover{color:#ffb347}.top div{display:flex;gap:clamp(14px,2.4vw,30px)}
+.top .mark{font:800 22px/1 var(--display);letter-spacing:-.02em;text-transform:none}.top .mark::after{content:".";color:#ffb347}
+.say1,.stagebox{width:min(100% - 2.5rem,64rem);margin:0 auto}
+.say1{padding:clamp(16px,2vw,24px) 0}
+#hero>.say1:first-of-type{padding:clamp(28px,3.4vw,48px) 0 clamp(20px,2.4vw,30px)}
+.say1 .by{margin:0 0 18px;font:400 13px/1.5 var(--mono);letter-spacing:.04em;color:#3fd0c0}
+.say1 h1{margin:0;font-weight:800;font-size:clamp(40px,5vw,66px);line-height:.95;letter-spacing:-.04em}
+.ask{margin:18px 0 0;max-width:40rem;font-size:clamp(1.15rem,2vw,1.4rem);line-height:1.45}
+.say1 .ask:first-child{margin-top:0}
+.stagebox img,.stagebox video{display:block;width:100%;height:auto;border-radius:12px;background:#0b0c0e}
+.stagebox figcaption{max-width:40rem;margin:.75rem 0 0;color:#a3a098}
+.stagebox .todo{margin-bottom:12px;min-height:0;padding:.8rem}
+.stagebox .onpaper{display:none}
+@media (max-width:40rem){main{padding-top:2.4rem}main figure{width:calc(100% - 1rem)}main figcaption{padding:0 .75rem}h2{margin-top:3.2rem}}
+main figure .onpaper{display:none}
+/* room kept for the live cell, so that the text below does not jump when they start. Heights measured by live/test_page.mjs. */
+.js #cell{min-height:912px;border-radius:14px;background:#080c14}
+@media (max-width:500px){.js #cell{min-height:834px}}
+.nojs{margin:0;padding:1rem 1.1rem;border:1px solid #262a31;border-radius:12px;background:#080c14;color:#a3a098;font-size:.95rem}
+@media print{.copy,main figure video,.stagebox video,.js .di-root .di-btns{display:none}main figure .onpaper,.stagebox .onpaper{display:block}#hero{-webkit-print-color-adjust:exact;print-color-adjust:exact}pre{padding-top:1rem}main figure,li{break-inside:avoid}h2{break-after:avoid}}
+/* the live cell now stand between paragraphs */
+main .stagebox{margin:1.6rem auto 1rem}
+</style>
+<link rel="stylesheet" href="cell.css">
+</head>
+<body>
+<header id="hero">
+<nav class="top" aria-label="Site"><a class="mark" href="https://rpdanko.github.io/" aria-label="Robin P. Danko, home">rpd</a><div><a href="https://rpdanko.github.io/">Home</a><a href="https://rpdanko.github.io/blog/">Blog</a></div></nav>
+<div class="say1"><p class="by">Robin P. Danko · <time datetime="2026-12-31">December 31, 2026</time></p><h1>How a bacterium finds its middle</h1></div>
+<figure class="stagebox"><video width="1920" height="1080" data-tall="hero_tall.mp4" data-tallposter="hero_tall.jpg" data-tallsize="1080 2240" muted loop playsinline controls preload="none" poster="hero.jpg" aria-label="Silent film. A drawn rod-shaped bacterium. Inside it, thousands of glowing dots rush from one end to the other and back. A curve below shows that on average the fewest are in the middle."><source src="hero.mp4" type="video/mp4"><img src="hero.jpg" width="1920" height="1080" alt="Silent film. A drawn rod-shaped bacterium. Inside it, thousands of glowing dots rush from one end to the other and back. A curve below shows that on average the fewest are in the middle."></video><img class="onpaper" src="hero.jpg" width="1920" height="1080" alt="Silent film. A drawn rod-shaped bacterium. Inside it, thousands of glowing dots rush from one end to the other and back. A curve below shows that on average the fewest are in the middle."><figcaption>The bacteria are drawn. Each dot inside is one copy of a protein called MinD, from our simulation, 12 times faster than life.</figcaption></figure>
+<div class="say1"><p class="ask">An E. coli cell is a rod a few micrometers long, a few thousandths of a millimeter. It grows longer, and then it cuts itself in two.</p>
+<p class="ask">The cut should go across the middle. Too close to an end, and one of the two pieces is a tiny cell without a chromosome, which can&#x27;t divide.</p>
+<p class="ask">But how does the cell know where its middle is? It has no eyes and no ruler.</p>
+<p class="ask">It does have a protein called MinD, which gathers on the inside of the cell&#x27;s skin, the membrane. Wherever MinD sits, it and a partner it carries keep the cell from building its cutting machinery.</p>
+<p class="ask">In 1999, David Raskin and Piet de Boer made MinD glow and watched it in living cells. It gathered in one half of the cell for 10 to 30 seconds, then in the other half, and then it came back.</p>
+<p class="ask">MinD only passes through the middle on its way. So over time, the middle has the least MinD, and that is where the cutting machinery can form.</p>
+<p class="ask">What sends MinD back and forth?</p></div>
+</header>
+<main>
+<h2 id="three-rules">Three rules</h2>
+<p>We built a simulated cell, 4.6 micrometers long, with about 4,000 copies of MinD and 1,030 of a second protein, MinE. Think of MinD as the crowd, and of MinE as the bouncer. They drift about at random and follow three rules.</p>
+<ul><li>MinD can stick to the membrane, and MinD that is stuck there pulls in more beside it.</li><li>MinE grabs MinD on the membrane and throws it off.</li><li>MinD that was thrown off can&#x27;t stick again for about two seconds.</li></ul>
+<p>These rules say nothing about an end or a middle. We start with the proteins spread evenly, and the swing appears by itself.</p>
+<p>Here is one crossing. MinD has piled up at the left end. MinE gathers there too, because that is where it finds MinD to grab, and it throws off one after another. For about two seconds they can&#x27;t stick to anything, so they drift through the cell. If they come back to the left end, the bouncers are waiting. At the right end there are few bouncers, so MinD that sticks there is left alone and pulls in more. Soon the crowd is on the right, and MinE goes after it.</p>
+<figure><video width="1920" height="1080" data-tall="why_it_leaves_tall.mp4" data-tallposter="why_it_leaves_tall.jpg" data-tallsize="1080 1920" muted loop playsinline controls preload="none" poster="why_it_leaves.jpg" aria-label="A rod-shaped simulated cell, with a dot for every MinD on its membrane. Teal MinD crowds one end. Coral, MinD that MinE has grabbed, spreads through the crowd until that end is nearly empty, while a new teal crowd grows at the other end. Then the coral starts on the new crowd. Two curves show how much there is of each along the cell."><source src="why_it_leaves.mp4" type="video/mp4"><img src="why_it_leaves.jpg" width="1920" height="1080" alt="A rod-shaped simulated cell, with a dot for every MinD on its membrane. Teal MinD crowds one end. Coral, MinD that MinE has grabbed, spreads through the crowd until that end is nearly empty, while a new teal crowd grows at the other end. Then the coral starts on the new crowd. Two curves show how much there is of each along the cell."></video><img class="onpaper" src="why_it_leaves.jpg" width="1920" height="1080" alt="A rod-shaped simulated cell, with a dot for every MinD on its membrane. Teal MinD crowds one end. Coral, MinD that MinE has grabbed, spreads through the crowd until that end is nearly empty, while a new teal crowd grows at the other end. Then the coral starts on the new crowd. Two curves show how much there is of each along the cell."><figcaption>One crossing in our simulated cell, twice as fast as life. Teal is MinD. Coral is MinD that MinE has grabbed.</figcaption></figure>
+<p>The crowd stays at each end for about 16 seconds. Add up where it has been, and the middle has only about a fifth as much MinD as the fullest spots near the ends. Nothing in the cell ever measured its length, but the quietest place is the middle.</p>
+<h2 id="stretch-the-cell">Stretch the cell</h2>
+<p>What if the cell is longer?</p>
+<figure class="stagebox" id="opening"><div id="cell"></div><noscript><p class="nojs">The live cell needs JavaScript. It runs a coarser copy of the first model below: a rod-shaped cell you can stretch, with its proteins going back and forth and a curve of where they have been on average. A normal cell gets one quiet place, in the middle, and a cell twice as long gets two.</p></noscript></figure>
+<p><em>Pull the white handle to stretch the cell, then tap it where you think MinD will spend the least time. The gold curve adds up where it has been; give it about a minute. This is a coarser copy of our cell, simulated here in your browser.</em></p>
+<p>We ran four cells of 10 micrometers. Each had two quiet places, near one quarter and three quarters of the length. So the rules don&#x27;t look for the middle. There is one quiet place, in the middle, only when the cell isn&#x27;t too long.</p>
+<figure><video width="1920" height="1080" data-tall="long_cell_tall.mp4" data-tallposter="long_cell_tall.jpg" data-tallsize="1080 1920" muted loop playsinline controls preload="none" poster="long_cell.jpg" aria-label="Two simulated cells drawn to the same scale, one 4.6 and one 10 micrometers long, with MinD moving back and forth in both. Under each cell a gold curve adds up where MinD has been. At the end the curve of the shorter cell has one valley, in the middle. The curve of the long cell has two, near one quarter and three quarters of its length, and it is high in the middle."><source src="long_cell.mp4" type="video/mp4"><img src="long_cell.jpg" width="1920" height="1080" alt="Two simulated cells drawn to the same scale, one 4.6 and one 10 micrometers long, with MinD moving back and forth in both. Under each cell a gold curve adds up where MinD has been. At the end the curve of the shorter cell has one valley, in the middle. The curve of the long cell has two, near one quarter and three quarters of its length, and it is high in the middle."></video><img class="onpaper" src="long_cell.jpg" width="1920" height="1080" alt="Two simulated cells drawn to the same scale, one 4.6 and one 10 micrometers long, with MinD moving back and forth in both. Under each cell a gold curve adds up where MinD has been. At the end the curve of the shorter cell has one valley, in the middle. The curve of the long cell has two, near one quarter and three quarters of its length, and it is high in the middle."><figcaption>The usual cell and one about twice as long, both in our first model. The curves add up where MinD has been: one quiet place, then two.</figcaption></figure>
+<h2 id="after-the-cut">After the cut</h2>
+<p>When a cell divides, its two daughters are only about half as long. Does the swing still work in there?</p>
+<p>In 2010, Elisabeth Fischer-Friedrich and colleagues filmed 209 living cells and timed how long MinD stayed in one half before it crossed to the other. In most cells longer than 3 micrometers it kept time like a clock, with stays of about 38 seconds. In most cells shorter than 2.5, there was no clock. MinD left at random, sometimes soon, sometimes only after minutes.</p>
+<p>That matters, because if MinD just sat at one end, the quietest place would be the other end, and not the middle.</p>
+<p>Our simulated cell matched neither the long cells nor the short ones. At 3.5 micrometers, MinD left much too soon, after 14 seconds. At 2.1, it kept swinging, but so faintly that it hardly took sides.</p>
+<p>So we built a second model, and everything below is about that one. Martin Loose and colleagues had put the two proteins on an artificial membrane, and their experiments suggested that MinE can stay there after it throws off one MinD, and grab the next. We added that rule, let the proteins drift as fast as they do in living cells, and searched again for how often each step should happen.</p>
+<p>Now a cell of 3.5 micrometers keeps time, with stays of about 40 seconds. In one of 2.1, MinD sits at one end and then leaves without warning. Once it stayed for almost five minutes.</p>
+<figure><video width="1920" height="1080" data-tall="short_long_tall.mp4" data-tallposter="short_long_tall.jpg" data-tallsize="1080 1920" muted loop playsinline controls preload="none" poster="short_long.jpg" aria-label="Two simulated cells, 2.1 and 3.5 micrometers long, with a dot for every MinD on the membrane. Under each, a line swings left and right with the crowd as time runs down the page. In the longer cell the swings are nearly even, 25 to 50 seconds each. In the short cell they are uneven: 40, 141, 64, 53 and 45 seconds."><source src="short_long.mp4" type="video/mp4"><img src="short_long.jpg" width="1920" height="1080" alt="Two simulated cells, 2.1 and 3.5 micrometers long, with a dot for every MinD on the membrane. Under each, a line swings left and right with the crowd as time runs down the page. In the longer cell the swings are nearly even, 25 to 50 seconds each. In the short cell they are uneven: 40, 141, 64, 53 and 45 seconds."></video><img class="onpaper" src="short_long.jpg" width="1920" height="1080" alt="Two simulated cells, 2.1 and 3.5 micrometers long, with a dot for every MinD on the membrane. Under each, a line swings left and right with the crowd as time runs down the page. In the longer cell the swings are nearly even, 25 to 50 seconds each. In the short cell they are uneven: 40, 141, 64, 53 and 45 seconds."><figcaption>A short and a longer cell in the second model. Time runs down the page, 30 times faster than life, and the line follows the crowd from side to side.</figcaption></figure>
+<h2 id="what-makes-it-leave">What makes it leave?</h2>
+<p>Luck, we think. To see why, skip the single proteins and write equations for how much MinD and MinE there is in each place. At 3.5 micrometers, those equations swing about as well as our proteins do. In a short cell, they put MinD at one end and leave it there.</p>
+<p>With single proteins, every landing and every grab is a matter of chance. Now and then, we think, enough MinD happens to land at the far end to start a new crowd.</p>
+<h2 id="are-real-cells-like-this">Are real cells like this?</h2>
+<p>Partly. The cells of 3.5 micrometers match, but we chose our numbers so that they would. The short ones don&#x27;t. At 2.1 micrometers, MinD stayed for more than two minutes on average in the real cells, and for less than one in ours. The real stays also vary more. Either something is still missing from the model, or our numbers are off.</p>
+<figure><picture><source media="(max-width: 40rem)" srcset="stays_tall.png" width="1080" height="1920"><img src="stays_wide.png" width="1920" height="1080" alt="A chart of how long MinD stays on one side of the cell, against cell length. Every simulated stay is a dot. In simulated cells of 3 micrometers and more the dots lie close together around 40 seconds. In shorter ones they scatter, from a few seconds to nearly 5 minutes at 2.1 micrometers. The simulated average climbs only a little in short cells, to 53 seconds at 2.1 micrometers. In real cells it climbs steeply: from 39 seconds at 3.5 micrometers to 135 seconds at 2.1 and 219 seconds at 1.9." loading="lazy"></picture><figcaption>Every dot is one stay in a simulated cell of the second model. White: our average. Blue: the average in real cells, read from a figure in the 2010 paper.</figcaption></figure>
+<p>And the real short cells, with no clock? They have to grow before they divide. About 5% of the filmed cells divided while the camera ran, and every one of them had been swinging regularly before it did. So when it was time to cut, MinD was going back and forth like a clock.</p>
+<h2 id="try-it">Try it</h2>
+<p>The code is on GitHub, in <a href="https://github.com/rpdanko/12-days-of-modelling/tree/main/07-finding-the-middle">12 days of modelling</a>. <a href="model.py" download><code>model.py</code></a> builds the first cell with ezgillespz, our simulator. It prints the swing as text, one line for every two seconds, and then how much of the MinD each tenth of the cell held over time. That takes a minute or two; a longer cell needs several minutes. Change one line and guess first: how many quiet places does a longer cell have?</p>
+<div class="code"><button type="button" class="copy" hidden>Copy</button><pre tabindex="0" role="region" aria-label="Code"><code>LENGTH = 4.6         # length of the cell in micrometers: try 9.0</code></pre></div>
+<h2 id="how-we-did-it">How we did it</h2>
+<p>All lengths are of the whole cell, with its round ends.</p>
+<p>The first model is the one of David Fange and Johan Elf (2006), with the rates they used. Kerwyn Huang, Yigal Meir and Ned Wingreen had proposed rules of this kind in 2003. The cell is divided into cubes of 0.1 micrometers. Proteins hop between cubes and react with others in the same cube. Six cells made 41 full swings, there and back, after the first 100 seconds. A full swing took 31 seconds on average, so a stay is half of that. The &quot;fifth&quot; compares the MinD on the membrane in the middle 0.4 micrometers with the fullest slice near the ends. The four long cells have proteins in proportion, about 9,000 MinD. Their quiet places were between 0.21 and 0.31 and between 0.73 and 0.79 of the length. Where a real cell that long would cut, our model can&#x27;t say.</p>
+<p>The cell in the browser follows the same rules and rates, but it is cut into slices 0.2 micrometers thick instead of cubes. Its swing takes as long as ours to within about a second, its quiet places are in the same positions, and its curve is too sharp near the ends.</p>
+<p>Where the bouncers are: in seven cells of the first model, we looked at 100 crossings, at the moment when the new crowd starts. The old end held more MinE than the new end every time, about five times as much on average.</p>
+<p>The second model adds MinE that stays on the membrane and can grab again. Mike Bonny and colleagues used that rule in a model in 2013. How fast the proteins drift through the cell&#x27;s fluid was measured by Giovanni Meacci and colleagues. The other rates are not measured: we chose them to match the 2010 cells at 2.1 and 3.5 micrometers. MinD that was thrown off can stick again after about a tenth of a second there. We timed the stays as the 2010 paper did, with one picture every 3 seconds, and read the first model the same way at the same two lengths. Both used cubes of 0.2 micrometers for this. The cells of the second model differ in how much protein they hold: by 21% for both proteins together, the spread that paper measured between daughter cells, and by 10% for each one separately, which is our choice.</p>
+<p>New rates and faster drift got part of the way without the new rule. MinD took sides in short cells, but stayed only 28 seconds at 3.5 micrometers, and we didn&#x27;t tune that version further. We also tried two other ideas: MinE that must change shape before it can bind again, as in the work of Jonas Denk and colleagues (2018), and MinD that recruits in pairs. With the rates we found, neither kept time at 3.5 micrometers. Only the rule we kept was then tuned protein by protein, so better rates may exist for the others. The 2010 authors had tested several earlier models themselves, and only one of them switched at random.</p>
+<p>At 2.1 micrometers, the second model&#x27;s stays have a standard deviation of 0.73 of their mean, from 429 stays in 24 cells, 53 seconds long on average. In the real cells, the mean is about 135 seconds, read from a figure in the 2010 paper, and the standard deviation about 1.8 times that. With cubes half the size, ours is only 0.45, so the size of that spread is not to be trusted. In three cells of 3.5 micrometers with the smaller cubes, the stays are about 37 seconds. From 2.1 to 2.6 micrometers, our mean stay falls to 39 seconds, and then it hardly changes. The equations for how much there is in each place use the second model&#x27;s rates on a simple line of slices. They stay at one end in cells up to 3.2 micrometers and swing at 3.5.</p>
+<p>How fast real cells swing differs between experiments. The cells filmed in 2010 made MinE and a glowing MinD from genes added on a small ring of DNA, so their amounts may differ from those in ordinary cells.</p>
+<p>The partner that MinD carries is called MinC. It is not in our model, and the simulated cells don&#x27;t divide. MinD isn&#x27;t the cell&#x27;s only help, either. Even cells without any of the systems known so far tend to cut near the middle, only less precisely.</p>
+<p>Every reaction and every hop is simulated singly. The simulator, ezgillespz, is free for non-commercial research and teaching at not-for-profit educational institutions: <a href="https://github.com/rpdanko/ezgillespz">https://github.com/rpdanko/ezgillespz</a>. Models, films and text were made with the help of Claude, an AI model by Anthropic.</p>
+<h2 id="references">References</h2>
+<ul class="refs"><li>D. M. Raskin and P. A. J. de Boer. Rapid pole-to-pole oscillation of a protein required for directing division to the middle of Escherichia coli. Proceedings of the National Academy of Sciences 96, 4971-4976 (1999).</li><li>V. W. Rowlett and W. Margolin. The Min system and other nucleoid-independent regulators of Z ring positioning. Frontiers in Microbiology 6, 478 (2015).</li><li>K. C. Huang, Y. Meir and N. S. Wingreen. Dynamic structures in Escherichia coli: spontaneous formation of MinE rings and MinD polar zones. Proceedings of the National Academy of Sciences 100, 12724-12728 (2003).</li><li>D. Fange and J. Elf. Noise-induced Min phenotypes in E. coli. PLoS Computational Biology 2, e80 (2006).</li><li>G. Meacci, J. Ries, E. Fischer-Friedrich, N. Kahya, P. Schwille and K. Kruse. Mobility of Min-proteins in Escherichia coli measured by fluorescence correlation spectroscopy. Physical Biology 3, 255-263 (2006).</li><li>E. Fischer-Friedrich, G. Meacci, J. Lutkenhaus, H. Chaté and K. Kruse. Intra- and intercellular fluctuations in Min-protein dynamics decrease with cell length. Proceedings of the National Academy of Sciences 107, 6134-6139 (2010).</li><li>M. Loose, E. Fischer-Friedrich, C. Herold, K. Kruse and P. Schwille. Min protein patterns emerge from rapid rebinding and membrane interaction of MinE. Nature Structural &amp; Molecular Biology 18, 577-583 (2011).</li><li>M. Bonny, E. Fischer-Friedrich, M. Loose, P. Schwille and K. Kruse. Membrane binding of MinE allows for a comprehensive description of Min-protein pattern formation. PLoS Computational Biology 9, e1003347 (2013).</li><li>J. Denk, S. Kretschmer, J. Halatek, C. Hartl, P. Schwille and E. Frey. MinE conformational switching confers robustness on self-organized Min protein patterns. Proceedings of the National Academy of Sciences 115, 4553-4558 (2018).</li></ul>
+</main>
+<script src="cell.js"></script>
+<script>(function(){var calm=matchMedia("(prefers-reduced-motion: reduce)"),t=document.getElementById("cell"),c=document.querySelectorAll(".copy");
+if(t)try{Cell.mount(t)}catch(e){var o=document.getElementById("opening");o.innerHTML=o.querySelector("noscript").textContent;o.removeAttribute("id");if(window.console)console.error(e)}
+c.forEach(function(b){var p=b.nextElementSibling;b.hidden=false;b.setAttribute("aria-live","polite");b.onclick=function(){
+function say(s){b.textContent=s;setTimeout(function(){b.textContent="Copy"},2000)}
+function old(){var r=document.createRange(),s=getSelection();r.selectNodeContents(p);s.removeAllRanges();s.addRange(r);say(document.execCommand("copy")?"Copied":"Selected")}
+if(navigator.clipboard)navigator.clipboard.writeText(p.textContent).then(function(){say("Copied")},old);else old()}});
+var small=matchMedia("(max-width: 40rem)");
+document.querySelectorAll("video[data-tall]").forEach(function(x){var w=[x.querySelector("source").getAttribute("src"),x.getAttribute("poster"),x.getAttribute("width"),x.getAttribute("height")],n=x.dataset.tallsize.split(" "),t=[x.dataset.tall,x.dataset.tallposter,n[0],n[1]],now=w;
+function pick(){var v=small.matches?t:w;if(v===now)return;now=v;x.src=v[0];x.poster=v[1];x.width=v[2];x.height=v[3]}pick();if(small.addEventListener)small.addEventListener("change",pick)});
+if(!("IntersectionObserver" in window))return;
+var io=new IntersectionObserver(function(es){es.forEach(function(e){var x=e.target;if(e.isIntersecting){if(!calm.matches&&!x.dataset.held){var p=x.play();if(p)p.catch(function(){})}}
+else if(!x.paused){x.dataset.auto="1";x.pause()}})},{threshold:.5});
+document.querySelectorAll("video").forEach(function(x){x.muted=true;io.observe(x);x.addEventListener("pause",function(){if(x.dataset.auto)delete x.dataset.auto;else x.dataset.held="1"});x.addEventListener("play",function(){delete x.dataset.held})})}());</script>
+</body>
+</html>
