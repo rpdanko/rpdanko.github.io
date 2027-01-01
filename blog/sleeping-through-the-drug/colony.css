@@ -1,0 +1,29 @@
+/* The live colony of day 8. Every class begins with pc-, and nothing outside .pc-root is touched. */
+.pc-root{box-sizing:border-box;position:relative;width:100%;padding:clamp(16px,3vw,32px) clamp(16px,3vw,36px);background:#080c14;color:#f2f4f8;border-radius:14px;
+ font:400 16px/1.45 "Segoe UI",system-ui,sans-serif;text-align:left;-webkit-text-size-adjust:100%}
+.pc-root *{box-sizing:border-box}
+.pc-root p,.pc-root label{margin:0;padding:0}
+.pc-root canvas{display:block;width:100%;border-radius:0;background:none}
+.pc-root .pc-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:20px clamp(20px,3.5vw,44px);align-items:start}
+.pc-root .pc-dish{aspect-ratio:1;max-width:460px;margin:0 auto}
+/* room for a status line and two lines below it, so that nothing jumps */
+.pc-root .pc-say{min-height:calc(1.15*clamp(26px,2.8vw,34px) + 56px)}
+.pc-root .pc-status{font-size:clamp(26px,2.8vw,34px);line-height:1.15;font-weight:700;letter-spacing:-.01em}
+.pc-root .pc-sub{margin-top:6px;color:#a9b0bf;font-size:17px;font-variant-numeric:tabular-nums}
+.pc-root .pc-btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.pc-root .pc-btn{appearance:none;margin:0;min-height:48px;padding:0 16px;border:1.5px solid #59627a;border-radius:999px;background:#0d1320;color:#f2f4f8;
+ font:600 16px/1.15 "Segoe UI",system-ui,sans-serif;cursor:pointer;touch-action:manipulation;flex:1 1 130px}
+.pc-root .pc-dose{background:#ff6b5e;border-color:#ff6b5e;color:#1a0806}
+.pc-root .pc-btn:hover:not(:disabled){border-color:#f2f4f8}.pc-root .pc-dose:hover:not(:disabled){background:#ff8a80}
+.pc-root .pc-btn:disabled{opacity:.38;cursor:default}
+.pc-root .pc-btn:focus-visible,.pc-root .pc-range:focus-visible{outline:3px solid #f2f4f8;outline-offset:3px}
+.pc-root .pc-lab{display:block;margin-top:16px;color:#f2f4f8;font-size:15px}
+.pc-root .pc-val{display:block;color:#a9b0bf;font-variant-numeric:tabular-nums}
+.pc-root .pc-range{display:block;width:100%;margin:8px 0 0;accent-color:#60b4ff;min-height:32px}
+.pc-root .pc-title{margin:18px 0 4px;font-weight:600;font-size:16px}
+.pc-root .pc-key{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:6px;font-size:14px;color:#a9b0bf}
+.pc-root .pc-key i{display:inline-block;width:13px;height:4px;margin-right:7px;vertical-align:3px;border-radius:2px}
+.pc-root .pc-key .pc-band{height:13px;vertical-align:-1px;background:rgba(255,107,94,.35)}
+.pc-root .pc-small{margin-top:8px;font-size:14px;color:#a9b0bf}.pc-root .pc-seed{white-space:nowrap}
+.pc-root .pc-live{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (max-width:720px){.pc-root .pc-grid{grid-template-columns:minmax(0,1fr);gap:12px}.pc-root .pc-dish{max-width:340px}}
