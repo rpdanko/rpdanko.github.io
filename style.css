@@ -120,7 +120,9 @@ h1 .sp { display: inline-block; width: .22em; }
 .show-dishes #dishes { opacity: 1; }
 #middle { position: absolute; inset: 0; width: 100%; height: 100%; background: var(--ink); opacity: 0; transition: opacity 1.1s; }
 .show-middle #middle { opacity: 1; }
-.show-waves .axis, .show-towns .axis, .show-luck .axis, .show-rotors .axis, .show-dishes .axis, .show-middle .axis { opacity: 0; }
+#sleep { position: absolute; inset: 0; width: 100%; height: 100%; background: var(--ink); opacity: 0; transition: opacity 1.1s; }
+.show-sleep #sleep { opacity: 1; }
+.show-waves .axis, .show-towns .axis, .show-luck .axis, .show-rotors .axis, .show-dishes .axis, .show-middle .axis, .show-sleep .axis { opacity: 0; }
 .axis { transition: opacity .6s; }
 .deck { display: grid; min-width: 0; }
 .deck .readout { grid-area: 2 / 1; align-content: center; transition: opacity .5s; }
@@ -133,6 +135,7 @@ h1 .sp { display: inline-block; width: .22em; }
 #d-rooms { min-width: 6ch; }
 #d-open { min-width: 10ch; }
 #m-quiet { min-width: 9ch; }
+#s-phase { min-width: 12ch; }
 .m-narrow { display: none; }
 @media (max-width: 859px) { .m-wide { display: none; } .m-narrow { display: inline; } }
 #l-left { min-width: 8ch; letter-spacing: .12em; }

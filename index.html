@@ -23,6 +23,7 @@
     <canvas id="rotors" aria-hidden="true"></canvas>
     <canvas id="dishes" aria-hidden="true"></canvas>
     <canvas id="middle" aria-hidden="true"></canvas>
+    <canvas id="sleep" aria-hidden="true"></canvas>
     <div class="scrim" aria-hidden="true"></div>
     <div class="axis" aria-hidden="true">
       <span class="tick hi" style="top:25.7%">x ≈ 565 · high state</span>
@@ -64,6 +65,7 @@
     <button type="button" aria-pressed="false">Unlucky twice<i></i></button>
     <button type="button" aria-pressed="false">Bacteria vote<i></i></button>
     <button type="button" aria-pressed="false">Finding the middle<i></i></button>
+    <button type="button" aria-pressed="false">Sleeping through the drug<i></i></button>
   </div>
   <div class="readout">
     <p class="live"><span class="dot" aria-hidden="true"></span>Live in your browser: the Schlögl model, Gillespie's direct method. Each line is one trajectory.</p>
@@ -155,6 +157,19 @@
     <div class="controls">
       <button type="button" id="m-long" title="Switch between a cell of 4.6 and one of 10 micrometers">Longer cell</button>
       <button type="button" id="m-new" title="A new cell, with the proteins spread evenly and new luck">Start again</button>
+      <button type="button" class="b-pause" aria-pressed="false">Pause</button>
+    </div>
+  </div>
+  <div class="readout off">
+    <p class="live"><span class="dot" aria-hidden="true"></span>Live in your browser: a colony of simulated bacteria. Now and then a cell falls asleep (blue). The drug (red) kills every growing cell; the sleepers get through, and after the drug is washed away the colony grows back. <a class="more" href="blog/sleeping-through-the-drug/">Read the post&nbsp;&rarr;</a></p>
+    <dl>
+      <div><dt>now</dt><dd id="s-phase">–</dd></div>
+      <div><dt>cells</dt><dd id="s-cells">0</dd></div>
+      <div><dt>asleep</dt><dd id="s-asleep">0</dd></div>
+      <div><dt>seed</dt><dd id="s-seed">–</dd></div>
+    </dl>
+    <div class="controls">
+      <button type="button" id="s-new" title="A new colony from four cells, with new luck">Start again</button>
       <button type="button" class="b-pause" aria-pressed="false">Pause</button>
     </div>
   </div>

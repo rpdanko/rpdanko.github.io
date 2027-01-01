@@ -181,7 +181,7 @@
   resize();
   let rz = 0;
   addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(resize, 120); });
-  const wake = () => { schedule(); waves.wake(); towns.wake(); luck.wake(); rotors.wake(); dishes.wake(); middle.wake(); };
+  const wake = () => { schedule(); waves.wake(); towns.wake(); luck.wake(); rotors.wake(); dishes.wake(); middle.wake(); sleep.wake(); };
   document.addEventListener('visibilitychange', wake);
   new IntersectionObserver(e => { visible = e[0].isIntersecting; wake(); }).observe(hero);
 
@@ -719,6 +719,132 @@
     return { wake, load, secs: () => 30, start: () => load().then(() => { len = 4.6; fresh(); on = true; wake(); }), stop: () => { on = false; round++; } };
   })();
 
+  /* ------------------------------------------------------------------
+     Hero, eighth model: the colony of the sleeping-through-the-drug post.
+       growing cells divide; now and then one falls asleep (blue) and wakes at random; the drug kills growing cells only
+     The post's own simulator (colony.js, the live colony) does the work, one event at a time: a few cells grow, the drug
+     comes and kills every growing cell, the sleepers get through and the colony grows back after the wash (or, with no
+     sleeper, is cleared). Where a cell lies is drawn; who divides, sleeps, wakes and dies, and when, is the simulation.
+     Fetched when first needed.
+     ------------------------------------------------------------------ */
+  const sleep = (() => {
+    const c = document.getElementById('sleep'), g = c.getContext('2d'), TAU = Math.PI * 2;
+    const PACE = .55, MAXC = 700, REGROW = 4.5, HOLD = 2.2;        // hours of the colony per second; hours of regrowth shown; seconds an ending stays
+    const TEAL = '#2dc8b2', CORAL = '#ff6b5e', GOLD = '#ffc857', BLUE = '#60b4ff', GRAY = '#8d97ad', MUTE = '#98958d';
+    const out = ['s-phase', 's-cells', 's-asleep', 's-seed'].map(i => document.getElementById(i));
+    let on = false, loading = null, col = null, M = null, phase = 'grow', tDose = 0, tWash = 0, ended = 0, hist = [], ghosts = [], pos = new Map();
+    let pid = 0, prev = 0, told = 0, w = 0, h = 0, d = 1, round = 0;
+    const load = () => loading = loading || new Promise((ok, no) => {
+      const e = document.createElement('script');
+      e.src = 'blog/sleeping-through-the-drug/colony.js'; e.onload = ok; e.onerror = no; document.head.appendChild(e);
+    }).catch(e => { loading = null; throw e; });
+
+    function layout() {
+      const q = c.getBoundingClientRect(); d = Math.min(window.devicePixelRatio || 1, 2);
+      w = c.width = Math.max(1, Math.round(q.width * d)); h = c.height = Math.max(1, Math.round(q.height * d));
+    }
+    function place(cell, from) {                           // drawn: a daughter starts beside its mother, then cells push apart
+      const p = from && pos.get(from), a = Math.random() * TAU;
+      pos.set(cell, p ? { x: p.x + Math.cos(a) * 7, y: p.y + Math.sin(a) * 7, a: p.a + (Math.random() - .5) * .8 } : { x: (Math.random() - .5) * 20, y: (Math.random() - .5) * 20, a: Math.random() * TAU });
+    }
+    function relax() {
+      const cs = col.cells(), n = cs.length, P = cs.map(x => pos.get(x)), R = 11;
+      for (let i = 0; i < n; i++) {
+        const p = P[i]; if (!p) continue;
+        p.x *= .996; p.y *= .996;                          // a gentle pull to the middle keeps the colony round
+        for (let j = i + 1; j < n; j++) {
+          const q = P[j]; if (!q) continue;
+          const dx = q.x - p.x, dy = q.y - p.y, r2 = dx * dx + dy * dy;
+          if (r2 < R * R && r2 > 1e-6) { const r = Math.sqrt(r2), f = (R - r) / r * .25; p.x -= dx * f; p.y -= dy * f; q.x += dx * f; q.y += dy * f; }
+        }
+      }
+    }
+    function fresh(tries) {
+      const seed = (Math.random() * 4294967296) >>> 0; round++;
+      M = window.Colony.MODEL; col = new window.Colony.Colony(M, seed);
+      pos = new Map(); ghosts = []; hist = []; phase = 'grow'; ended = 0; tDose = M.growH; tWash = M.growH + M.doseH;
+      col.cells().forEach(x => place(x, null));
+      col.on = (kind, cell, baby) => {
+        if (kind === 'divide') place(baby, cell);
+        else if (kind === 'kill') { const p = pos.get(cell); if (p) ghosts.push({ x: p.x, y: p.y, a: p.a, t: performance.now() }); pos.delete(cell); }
+      };
+      out[3].textContent = '0x' + seed.toString(16).padStart(8, '0');
+      layout(); draw(); tell();
+      if (reduce) {                                        // no motion: the finished story, still (curve built in steps, cells settled, no ghosts)
+        for (let t = .05; t <= tWash + REGROW * .8 && phase !== 'done'; t += .05) { run(t, 1e6); relax(); }
+        for (let i = 0; i < 60; i++) relax();
+        if (col.counts().living === 0 && (tries || 0) < 12) return fresh((tries || 0) + 1);   // the one still picture shows a colony that grew back
+        ghosts = []; draw(); tell();
+      }
+    }
+    function run(to, most) {                               // play the colony to hour `to`, switching the drug on and off on time
+      while (col.t < to && phase !== 'done') {
+        const stop = phase === 'grow' ? Math.min(to, tDose) : phase === 'drug' ? Math.min(to, tWash) : Math.min(to, tWash + REGROW);
+        col.advance(stop, most);
+        if (col.cells().length > MAXC) { phase = 'done'; ended = performance.now(); break; }
+        if (col.t >= tDose && phase === 'grow') { phase = 'drug'; col.dose(); }
+        else if (col.t >= tWash && phase === 'drug') { phase = 'back'; col.wash(); }
+        else if (col.t >= tWash + REGROW && phase === 'back') { phase = 'done'; ended = performance.now(); }
+        if (col.cells().length === 0 && phase !== 'grow') { phase = 'done'; ended = performance.now(); }
+        if (stop >= to) break;
+      }
+      const n = col.counts(); if (!hist.length || col.t - hist[hist.length - 1][0] > .02) hist.push([col.t, n.living, n.asleep]);
+    }
+    function draw() {
+      g.clearRect(0, 0, w, h);
+      const wide = w >= 860 * d, cx = wide ? w * .64 : w * .74, cy = wide ? h * .5 : h * .8, k = d * (wide ? Math.min(2.4, Math.max(1.2, h / d / 330)) : .9);
+      g.globalAlpha = 1; if (!wide) g.globalAlpha = .55;          // on a phone the colony sits low and faint, under the words
+      if (col.drug) { const r = g.createRadialGradient(cx, cy, 0, cx, cy, Math.max(w, h) * .6); r.addColorStop(0, 'rgba(255,107,94,.22)'); r.addColorStop(1, 'rgba(255,107,94,0)'); g.fillStyle = r; g.fillRect(0, 0, w, h); }
+      const now = performance.now(), L = 12 * k, W = 5.5 * k;
+      const rod = (p, ink, alpha) => {
+        g.globalAlpha = alpha; g.strokeStyle = ink; g.lineWidth = W; g.lineCap = 'round';
+        const dx = Math.cos(p.a) * L / 2, dy = Math.sin(p.a) * L / 2, x = cx + p.x * k, y = cy + p.y * k;
+        g.beginPath(); g.moveTo(x - dx, y - dy); g.lineTo(x + dx, y + dy); g.stroke();
+      };
+      ghosts = ghosts.filter(q => now - q.t < 1600);
+      ghosts.forEach(q => rod(q, now - q.t < 250 ? CORAL : GRAY, (wide ? .55 : .3) * (1 - (now - q.t) / 1600)));
+      const full = wide ? 1 : .55;
+      col.cells().forEach(x => { const p = pos.get(x); if (p) rod(p, col.asleep(x) ? BLUE : TEAL, full); });
+      g.globalAlpha = 1;
+      if (!wide || hist.length < 2) return;
+      // the living cells on a log scale, over the whole story (gold), and the sleepers (blue)
+      const bw = Math.min(260 * d, w * .2), bh = 110 * d, x0 = w - bw - 40 * d, y0 = h - bh - 40 * d, T = tWash + REGROW, top = Math.log10(MAXC);
+      const X = t => x0 + Math.min(1, t / T) * bw, Y = v => y0 + bh - Math.log10(Math.max(1, v)) / top * bh;
+      g.strokeStyle = '#3a404b'; g.lineWidth = d; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x0, y0 + bh); g.lineTo(x0 + bw, y0 + bh); g.stroke();
+      g.fillStyle = 'rgba(255,107,94,.14)'; g.fillRect(X(tDose), y0, X(tWash) - X(tDose), bh);
+      [[1, GOLD], [2, BLUE]].forEach(([j, ink]) => {
+        g.beginPath(); let started = false;
+        hist.forEach(r => { if (r[j] > 0) { g[started ? 'lineTo' : 'moveTo'](X(r[0]), Y(r[j])); started = true; } });
+        g.strokeStyle = ink; g.lineWidth = 2 * d; g.lineJoin = 'round'; g.stroke();
+      });
+      g.font = `400 ${11 * d}px "IBM Plex Mono", monospace`; g.textBaseline = 'top'; g.textAlign = 'left';
+      g.fillStyle = MUTE; g.fillText('living cells, log scale', x0, y0 + bh + 10 * d);
+      g.fillStyle = CORAL; g.textAlign = 'center'; g.fillText('drug', (X(tDose) + X(tWash)) / 2, y0 - 16 * d);
+    }
+    function tell() {
+      const n = col.counts(), gone = phase === 'done' && n.living === 0;
+      out[0].textContent = gone ? 'cleared' : phase === 'grow' ? 'growing' : phase === 'drug' ? 'the drug' : phase === 'back' ? 'growing back' : 'grown back';
+      out[1].textContent = String(n.living); out[2].textContent = String(n.asleep);
+    }
+    function loop(now) {
+      pid = 0;
+      const dt = Math.min(.05, (now - prev) / 1000); prev = now;
+      if (phase === 'done') { if (now - ended > HOLD * 1000) fresh(); }
+      else run(col.t + dt * PACE, 4000);
+      relax(); draw();
+      if (now - told > 120) { told = now; tell(); }
+      wake();
+    }
+    function wake() {
+      if (!on || reduce || userPaused || !visible || document.hidden || pid) return;
+      prev = performance.now();
+      pid = requestAnimationFrame(t => { prev = Math.min(prev, t - 16); loop(t); });
+    }
+    let rz6 = 0;
+    addEventListener('resize', () => { clearTimeout(rz6); rz6 = setTimeout(() => { if (on) { layout(); draw(); } }, 150); });
+    document.getElementById('s-new').addEventListener('click', () => { if (on) fresh(); });
+    return { wake, load, secs: () => 28, start: () => load().then(() => { fresh(); on = true; wake(); }), stop: () => { on = false; round++; } };
+  })();
   /* The models take turns. To add one: a tab and a .readout in index.html, and an entry here with
      start() (a promise is fine), stop(), secs() on screen, a class for the header, and load() to fetch early. */
   const schlogl = {
@@ -726,7 +852,7 @@
     start: () => { active = true; reseed((Math.random() * 4294967296) >>> 0); disp.fill(0); if (reduce) staticRender(); schedule(); },
     stop: () => { active = false; }
   };
-  const SCENES = [{ m: schlogl, cls: 'show-schlogl' }, { m: waves, cls: 'show-waves' }, { m: towns, cls: 'show-towns' }, { m: luck, cls: 'show-luck' }, { m: rotors, cls: 'show-rotors' }, { m: dishes, cls: 'show-dishes' }, { m: middle, cls: 'show-middle' }];
+  const SCENES = [{ m: schlogl, cls: 'show-schlogl' }, { m: waves, cls: 'show-waves' }, { m: towns, cls: 'show-towns' }, { m: luck, cls: 'show-luck' }, { m: rotors, cls: 'show-rotors' }, { m: dishes, cls: 'show-dishes' }, { m: middle, cls: 'show-middle' }, { m: sleep, cls: 'show-sleep' }];
   const tabs = [...document.querySelectorAll('#tabs button')], outs = [...document.querySelectorAll('.deck .readout')];
   let cur = 0, spent = 0, busy = false;
   function show(k) {
