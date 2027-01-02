@@ -24,6 +24,7 @@
     <canvas id="dishes" aria-hidden="true"></canvas>
     <canvas id="middle" aria-hidden="true"></canvas>
     <canvas id="sleep" aria-hidden="true"></canvas>
+    <canvas id="steer" aria-hidden="true"></canvas>
     <div class="scrim" aria-hidden="true"></div>
     <div class="axis" aria-hidden="true">
       <span class="tick hi" style="top:25.7%">x ≈ 565 · high state</span>
@@ -66,6 +67,7 @@
     <button type="button" aria-pressed="false">Bacteria vote<i></i></button>
     <button type="button" aria-pressed="false">Finding the middle<i></i></button>
     <button type="button" aria-pressed="false">Sleeping through the drug<i></i></button>
+    <button type="button" aria-pressed="false">Too small to steer<i></i></button>
   </div>
   <div class="readout">
     <p class="live"><span class="dot" aria-hidden="true"></span>Live in your browser: the Schlögl model, Gillespie's direct method. Each line is one trajectory.</p>
@@ -170,6 +172,19 @@
     </dl>
     <div class="controls">
       <button type="button" id="s-new" title="A new colony from four cells, with new luck">Start again</button>
+      <button type="button" class="b-pause" aria-pressed="false">Pause</button>
+    </div>
+  </div>
+  <div class="readout off">
+    <p class="live"><span class="dot" aria-hidden="true"></span>Live in your browser: E. coli looking for food (the glow). Not one can steer: each swims straight, tumbles (coral) and sets off at random, and it tumbles less while it meets more and more food. Gold cells are there. Shown 20 times faster; click to move the food. <a class="more" href="blog/too-small-to-steer/">Read the post&nbsp;&rarr;</a></p>
+    <dl>
+      <div><dt>at the food</dt><dd id="c-near">0</dd></div>
+      <div><dt>tumbles</dt><dd id="c-tum">0</dd></div>
+      <div><dt>min:s</dt><dd id="c-t">0:00</dd></div>
+      <div><dt>seed</dt><dd id="c-seed">–</dd></div>
+    </dl>
+    <div class="controls">
+      <button type="button" id="c-move" title="Put the food somewhere else">Move the food</button>
       <button type="button" class="b-pause" aria-pressed="false">Pause</button>
     </div>
   </div>

@@ -181,7 +181,7 @@
   resize();
   let rz = 0;
   addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(resize, 120); });
-  const wake = () => { schedule(); waves.wake(); towns.wake(); luck.wake(); rotors.wake(); dishes.wake(); middle.wake(); sleep.wake(); };
+  const wake = () => { schedule(); waves.wake(); towns.wake(); luck.wake(); rotors.wake(); dishes.wake(); middle.wake(); sleep.wake(); steer.wake(); };
   document.addEventListener('visibilitychange', wake);
   new IntersectionObserver(e => { visible = e[0].isIntersecting; wake(); }).observe(hero);
 
@@ -845,6 +845,128 @@
     document.getElementById('s-new').addEventListener('click', () => { if (on) fresh(); });
     return { wake, load, secs: () => 28, start: () => load().then(() => { fresh(); on = true; wake(); }), stop: () => { on = false; round++; } };
   })();
+  /* ------------------------------------------------------------------
+     Hero, ninth model: the swimming cells of the too-small-to-steer post.
+       a cell swims straight, tumbles, and sets off at random; while it meets more and more food it tumbles less
+     The post's own simulator (swim.js, the live swimmers) does the work, one event at a time, in open water. All the
+     cells are let go at one point; the food (the glow) moves every MOVE seconds, or to where the visitor clicks.
+     Where each cell is, which way it points and when it tumbles is the simulation; its size, tail and colors are drawn.
+     Fetched when first needed.
+     ------------------------------------------------------------------ */
+  const steer = (() => {
+    const c = document.getElementById('steer'), g = c.getContext('2d'), TAU = Math.PI * 2;
+    const PACE = 20, MOVE = 12, TRAIL = 9, NEAR = 150, SPAN = 480;    // times life; seconds between moves; s of trail (the cells' time); um; s of curve
+    const TEAL = '45,200,178', CORAL = '#ff6b5e', GOLD = '#ffc857', MUTE = '#98958d';
+    const out = ['c-near', 'c-tum', 'c-t', 'c-seed'].map(i => document.getElementById(i));
+    let on = false, loading = null, sc = null, N = 160, spot = [0, 0], mark = [0, 0], trails = [], hist = [], tum = 0, moved = 0, clock = 0;
+    let pid = 0, prev = 0, told = 0, w = 0, h = 0, d = 1, k = 1, wide = true;
+    const load = () => loading = loading || new Promise((ok, no) => {
+      const e = document.createElement('script');
+      e.src = 'blog/too-small-to-steer/swim.js'; e.onload = ok; e.onerror = no; document.head.appendChild(e);
+    }).catch(e => { loading = null; throw e; });
+
+    // the picture: k canvas pixels per micrometer, (0, 0) at the middle of the cells' part of the header
+    function layout() {
+      const q = c.getBoundingClientRect(); d = Math.min(window.devicePixelRatio || 1, 2);
+      w = c.width = Math.max(1, Math.round(q.width * d)); h = c.height = Math.max(1, Math.round(q.height * d));
+      wide = w >= 860 * d; k = wide ? Math.min(h / 1050, w / 1700) : w / 760;
+    }
+    const X = x => (wide ? w * .69 : w * .5) + x * k, Y = y => (wide ? h * .5 : h * .76) + y * k;
+    const food = () => ({ kind: 2, p: [1, 1000, spot[0], spot[1], 250] });
+    const dist = z => Math.hypot(z.x - spot[0], z.y - spot[1]);
+    function elsewhere() {                                 // a new place for the food, in view and well away from the last one
+      const a = (wide ? w * .2 : w * .32) / k, b = (wide ? h * .28 : h * .12) / k;
+      let q, n = 0;
+      do { q = [(Math.random() * 2 - 1) * a, (Math.random() * 2 - 1) * b]; } while (Math.hypot(q[0] - spot[0], q[1] - spot[1]) < (wide ? 420 : 260) && ++n < 60);
+      return q;
+    }
+    function put(q) { spot = q; sc.setFood(food()); moved = clock; }
+    function fresh() {
+      const seed = (Math.random() * 4294967296) >>> 0;
+      layout(); N = wide ? 160 : 70; clock = 0; moved = 0; tum = 0; hist = [];
+      spot = [0, 0]; const from = elsewhere(); spot = from; spot = elsewhere(); mark = spot.slice();
+      sc = new window.Swim.School({ n: N, seed, food: food(), pond: 0, enzymes: 'poisson', start: from });
+      trails = sc.cells.map(z => [[0, z.x, z.y, 0]]);
+      sc.on = (kind, z, t) => { trails[z.id].push([t, z.x, z.y, kind === 'tumble' ? 1 : 0]); if (kind === 'tumble') tum++; };
+      out[3].textContent = '0x' + seed.toString(16).padStart(8, '0');
+      if (reduce) for (let i = 0; i < 400; i++) run(.5);   // no motion: the crowd after 200 s, still
+      draw(); tell();
+    }
+    function run(dt) {
+      sc.advance(sc.t + dt);
+      for (const a of trails) while (a.length > 1 && a[1][0] < sc.t - TRAIL) a.shift();
+      if (!hist.length || sc.t - hist[hist.length - 1][0] > 2) { hist.push([sc.t, near() / N]); while (hist.length > 2 && hist[1][0] < sc.t - SPAN) hist.shift(); }
+    }
+    const near = () => sc.cells.reduce((n, z) => n + (dist(z) < NEAR), 0);
+    function draw() {
+      g.clearRect(0, 0, w, h);
+      const full = wide ? 1 : .5;                          // on a phone the cells sit low and faint, under the words
+      const gx = X(mark[0]), gy = Y(mark[1]), R = 620 * k, glow = g.createRadialGradient(gx, gy, 0, gx, gy, R);
+      glow.addColorStop(0, `rgba(255,200,87,${.5 * full})`); glow.addColorStop(.38, `rgba(255,200,87,${.2 * full})`); glow.addColorStop(1, 'rgba(255,200,87,0)');
+      g.fillStyle = glow; g.fillRect(0, 0, w, h);
+      g.lineCap = 'round'; g.lineJoin = 'round'; g.lineWidth = 1.2 * d;
+      sc.cells.forEach((z, i) => {                         // trails, fading with age, a coral dot at each tumble
+        const a = trails[i], m = a.length;
+        for (let j = 0; j < m; j++) {
+          const p = a[j], q = j + 1 < m ? a[j + 1] : [sc.t, z.x, z.y], f = 1 - (sc.t - q[0]) / TRAIL;
+          if (f <= 0) continue;
+          g.strokeStyle = `rgba(${TEAL},${(.34 * f * full).toFixed(3)})`; g.beginPath(); g.moveTo(X(p[1]), Y(p[2])); g.lineTo(X(q[1]), Y(q[2])); g.stroke();
+          if (p[3]) { g.globalAlpha = Math.max(0, 1 - (sc.t - p[0]) / TRAIL) * .55 * full; g.fillStyle = CORAL; g.beginPath(); g.arc(X(p[1]), Y(p[2]), 1.6 * d, 0, TAU); g.fill(); g.globalAlpha = 1; }
+        }
+      });
+      const L = (wide ? 9 : 7) * d, wob = clock * 9;
+      sc.cells.forEach(z => {                              // the cells, drawn far bigger than life: gold at the food, coral while tumbling
+        const a = z.th + (z.tum && !reduce ? .7 * Math.sin(wob * 2 + z.id) : 0), ux = Math.cos(a), uy = Math.sin(a), x = X(z.x), y = Y(z.y);
+        if (x < -20 * d || y < -20 * d || x > w + 20 * d || y > h + 20 * d) return;
+        const ink = z.tum ? CORAL : dist(z) < NEAR ? GOLD : `rgb(${TEAL})`;
+        g.globalAlpha = .55 * full; g.strokeStyle = ink; g.lineWidth = d; g.beginPath();
+        for (let i = 0; i <= 5; i++) { const s = L * (.5 + i * .22), v = Math.sin(i * 1.5 + wob + z.id) * L * .14, px = x - ux * s - uy * v, py = y - uy * s + ux * v; if (i) g.lineTo(px, py); else g.moveTo(px, py); }
+        g.stroke(); g.globalAlpha = full; g.lineWidth = L * .5; g.beginPath(); g.moveTo(x - ux * L * .28, y - uy * L * .28); g.lineTo(x + ux * L * .28, y + uy * L * .28); g.stroke();
+      });
+      g.globalAlpha = 1;
+      if (!wide || hist.length < 2) return;
+      // the share of the cells at the food: it falls when the food moves and climbs again
+      const bw = Math.min(220 * d, w * .16), bh = 64 * d, x0 = w - bw - 40 * d, y0 = h - bh - 44 * d, t0 = Math.max(0, sc.t - SPAN);
+      g.fillStyle = 'rgba(12,13,16,.62)'; g.fillRect(x0 - 14 * d, y0 - 12 * d, bw + 28 * d, bh + 42 * d);
+      g.strokeStyle = '#3a404b'; g.lineWidth = d; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x0, y0 + bh); g.lineTo(x0 + bw, y0 + bh); g.stroke();
+      g.strokeStyle = GOLD; g.lineWidth = 2 * d; g.beginPath();
+      hist.forEach((r, i) => { const px = x0 + Math.max(0, r[0] - t0) / SPAN * bw, py = y0 + bh * (1 - r[1]); if (i) g.lineTo(px, py); else g.moveTo(px, py); });
+      g.stroke();
+      g.font = `400 ${11 * d}px "IBM Plex Mono", monospace`; g.textBaseline = 'top'; g.textAlign = 'left'; g.fillStyle = MUTE; g.fillText('share at the food', x0, y0 + bh + 9 * d);
+    }
+    function tell() {
+      out[0].textContent = near() + '/' + N; out[1].textContent = tum.toLocaleString('en-US');
+      out[2].textContent = Math.floor(sc.t / 60) + ':' + String(Math.floor(sc.t % 60)).padStart(2, '0');
+    }
+    function loop(now) {
+      pid = 0;
+      const dt = Math.min(.05, (now - prev) / 1000); prev = now; clock += dt;
+      if (clock - moved > MOVE) put(elsewhere());
+      run(dt * PACE);
+      for (const i of [0, 1]) mark[i] += (spot[i] - mark[i]) * (1 - Math.exp(-dt * 7));       // the glow glides to the food's new place (a drawn touch, under half a second)
+      draw();
+      if (now - told > 120) { told = now; tell(); }
+      wake();
+    }
+    function wake() {
+      if (!on || reduce || userPaused || !visible || document.hidden || pid) return;
+      prev = performance.now();
+      pid = requestAnimationFrame(t => { prev = Math.min(prev, t - 16); loop(t); });
+    }
+    function byHand(q) {
+      if (!on || !sc) return; put(q);
+      if (reduce) for (let i = 0; i < 400; i++) run(.5);
+      if (reduce || userPaused) { mark = spot.slice(); draw(); tell(); }
+    }
+    let rz7 = 0;
+    addEventListener('resize', () => { clearTimeout(rz7); rz7 = setTimeout(() => { if (on) { layout(); draw(); } }, 150); });
+    document.querySelector('.stage').addEventListener('click', e => {
+      if (!on || e.target.closest('a, button, .hero-body > *')) return;
+      const q = c.getBoundingClientRect(); byHand([((e.clientX - q.left) * d - X(0)) / k, ((e.clientY - q.top) * d - Y(0)) / k]);
+    });
+    document.getElementById('c-move').addEventListener('click', () => byHand(elsewhere()));
+    return { wake, load, secs: () => 36, start: () => load().then(() => { fresh(); on = true; wake(); }), stop: () => { on = false; } };
+  })();
   /* The models take turns. To add one: a tab and a .readout in index.html, and an entry here with
      start() (a promise is fine), stop(), secs() on screen, a class for the header, and load() to fetch early. */
   const schlogl = {
@@ -852,7 +974,7 @@
     start: () => { active = true; reseed((Math.random() * 4294967296) >>> 0); disp.fill(0); if (reduce) staticRender(); schedule(); },
     stop: () => { active = false; }
   };
-  const SCENES = [{ m: schlogl, cls: 'show-schlogl' }, { m: waves, cls: 'show-waves' }, { m: towns, cls: 'show-towns' }, { m: luck, cls: 'show-luck' }, { m: rotors, cls: 'show-rotors' }, { m: dishes, cls: 'show-dishes' }, { m: middle, cls: 'show-middle' }, { m: sleep, cls: 'show-sleep' }];
+  const SCENES = [{ m: schlogl, cls: 'show-schlogl' }, { m: waves, cls: 'show-waves' }, { m: towns, cls: 'show-towns' }, { m: luck, cls: 'show-luck' }, { m: rotors, cls: 'show-rotors' }, { m: dishes, cls: 'show-dishes' }, { m: middle, cls: 'show-middle' }, { m: sleep, cls: 'show-sleep' }, { m: steer, cls: 'show-steer' }];
   const tabs = [...document.querySelectorAll('#tabs button')], outs = [...document.querySelectorAll('.deck .readout')];
   let cur = 0, spent = 0, busy = false;
   function show(k) {
