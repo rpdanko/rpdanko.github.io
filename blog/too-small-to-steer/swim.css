@@ -1,0 +1,27 @@
+/* The live swimmer of day 9. Every class begins with sw-, and nothing outside .sw-root is touched. */
+.sw-root{box-sizing:border-box;position:relative;width:100%;padding:clamp(16px,3vw,32px) clamp(16px,3vw,36px);background:#080c14;color:#f2f4f8;border-radius:14px;
+ font:400 16px/1.45 "Segoe UI",system-ui,sans-serif;text-align:left;-webkit-text-size-adjust:100%}
+.sw-root *{box-sizing:border-box}
+.sw-root p{margin:0;padding:0}
+.sw-root canvas{display:block;width:100%;border-radius:0;background:none}
+.sw-root .sw-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:20px clamp(20px,3.5vw,44px);align-items:start}
+.sw-root .sw-pond{aspect-ratio:1;max-width:480px;margin:0 auto;border-radius:6px;cursor:crosshair;touch-action:manipulation}
+.sw-root .sw-pond:focus-visible,.sw-root .sw-btn:focus-visible{outline:3px solid #f2f4f8;outline-offset:3px}
+.sw-root .sw-hint{max-width:480px;margin:8px auto 0;font-size:14px;color:#a9b0bf}
+/* room for a status line and a line below it, so that nothing jumps */
+.sw-root .sw-say{min-height:calc(1.15*clamp(26px,2.8vw,34px) + 34px)}
+.sw-root .sw-status{font-size:clamp(26px,2.8vw,34px);line-height:1.15;font-weight:700;letter-spacing:-.01em}
+.sw-root .sw-sub{margin-top:6px;color:#a9b0bf;font-size:17px;font-variant-numeric:tabular-nums}
+.sw-root .sw-btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.sw-root .sw-btn{appearance:none;margin:0;min-height:48px;padding:0 16px;border:1.5px solid #59627a;border-radius:999px;background:#0d1320;color:#f2f4f8;
+ font:600 16px/1.15 "Segoe UI",system-ui,sans-serif;cursor:pointer;touch-action:manipulation;flex:1 1 120px}
+.sw-root .sw-jump{background:#ffc857;border-color:#ffc857;color:#1a1204}
+.sw-root .sw-btn:hover:not(:disabled){border-color:#f2f4f8}.sw-root .sw-jump:hover{background:#ffd67e}
+.sw-root .sw-btn:disabled{opacity:.38;cursor:default}
+.sw-root .sw-title{margin:18px 0 4px;font-weight:600;font-size:16px}
+.sw-root .sw-key{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:6px;font-size:14px;color:#a9b0bf}
+.sw-root .sw-key i{display:inline-block;width:13px;height:4px;margin-right:7px;vertical-align:3px;border-radius:2px}
+.sw-root .sw-key .sw-dash{height:0;border-top:2px dashed #c3c9d6;width:18px;border-radius:0;vertical-align:4px}
+.sw-root .sw-small{margin-top:8px;font-size:14px;color:#a9b0bf}.sw-root .sw-seed{white-space:nowrap}
+.sw-root .sw-live{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (max-width:720px){.sw-root .sw-grid{grid-template-columns:minmax(0,1fr);gap:12px}.sw-root .sw-pond{max-width:360px}}
